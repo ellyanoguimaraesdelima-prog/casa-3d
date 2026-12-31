@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),PI=Math.PI,br=(v,d=2)=>v.toFixed(d).replac
 const m=p=>(p-450)/95,n=p=>(p-525)/95,T=.075; // desenho original em pixels -> metros
 const L=m(42),M=m(256),Rt=m(568),XD=m(773),XF=XD+1.38,Z0=n(168),B=n(576),ZE=n(595),C=n(741),F=n(880);
 const H=2.95+.25,HB=2.30,LJ=HB+.15,TOP=LJ+2.5,JT=LJ+2.0; // alturas
-const xRua=XF+T+2,xm=xRua-.15,zDiv=F+T,zDiv2=Z0-T-3.15,xFundo=xRua-25,gz0=-.55,gz1=.45,cz0=zDiv2+.33,cz1=cz0+2.8; // cz: portao do carro, na frente do corredor livre
+const xRua=XF+T+2,xm=xRua-.15,zDiv=F+T,zDiv2=zDiv-10,xFundo=xRua-25,gz0=-.55,gz1=.45,cz0=zDiv2+.33,cz1=cz0+2.8; // cz: portao do carro, na frente do corredor livre
 
 // ---------- escolhas da pessoa ----------
 const E={portas:{entrada:[6,0],cozinha:[6,0],escada:[6,0],banheiro:[6,0]},fora:0,dentro:0,piso:0,luz:0,mCozinha:false,mMesa:false,mSofa:false,mBanheiro:false,mQuarto:false,mPlanta:false,ventA:true,ventF:false,arV:false,guarda:true,led:true,jardim:false,telha:0,rot:true,tom:false,fac:0,mur:0,tl:0,tf:0,ti:0,indF:true,indL:true,indE:true,indV:true,lamp:true,fund:true,fcar:true,fmes:true};
@@ -131,8 +131,7 @@ const ARAND=[[EX[0]-.0+.0,2.4,ZE-T-.12,.7],[M-T-.12,2.4,DZ[1]+.3,.6]];ARAND[0][0
 
 // ---------- area dos fundos: varanda, servico e garagem coberta (da para tirar no painel Cores, Fundos) ----------
 const AF={x0:-6.9,x1:BK,z0:zDiv2+.01,zc:Z0-T,z1:B-T,s1:DZ[1]+.05,y:2.95};
-const CARRO=[-4.62,(zDiv2+.15+AF.zc)/2]; // centro do carro
-const LUZF=[[-3.4,AF.y+.02,-2.5,.8],[-5.75,AF.y+.02,-1.4,.8],[-4.6,AF.y+.02,(zDiv2+AF.zc)/2,.8]];
+const LUZF=[[-3.4,AF.y+.02,-2.5,.8],[-5.75,AF.y+.02,-1.4,.8],[-4.6,AF.y+.02,-4.95,.8]];
 const LAMPS=LAMP.concat(ARAND),LAMPF=LAMPS.concat(LUZF);
 
 // ---------- cálculo da luz (raios contra as caixas) ----------
@@ -243,24 +242,21 @@ mov(mk(w-1.4,w-.82,.02,.8,z1-.6,z1-.05),'#d9d6d0');caixa(mk(w-1.42,w-.8,.8,.86,z
 for(let z=s1+.12;z<z1-.03;z+=.09)caixa(mk(L-T-.02,L-T+.02,.03,1.95,z,z+.045),ma,1);DUR.push(mk(L-T-.03,L-T+.03,0,1.95,s1+.1,z1));
 if(E.fmes){const cx=-5.7,cz=-1.95;mov(mk(cx-.8,cx+.8,.72,.76,cz-.42,cz+.42),ma,7);DUR.push(mk(cx-.75,cx+.75,.02,.72,cz-.35,cz+.35));for(const a of[-1,1])for(const b of[-1,1])caixa(mk(cx+a*.72-.03,cx+a*.72+.03,.02,.72,cz+b*.35-.03,cz+b*.35+.03),'#222');
 for(const a of[-.4,.4])for(const b of[-1,1]){const x=cx+a,z=cz+b*.72;mov(mk(x-.21,x+.21,.43,.47,z-.21,z+.21),'#2b2b2d');caixa(mk(x-.21,x+.21,.47,.9,z+b*.19-.02,z+b*.19+.02),'#2b2b2d');for(const i of[-1,1])for(const j of[-1,1])caixa(mk(x+i*.18-.015,x+i*.18+.015,.02,.43,z+j*.18-.015,z+j*.18+.015),'#1a1a1b')}}
-if(E.fcar)carroF(...CARRO)}
-// carro do dono: hatch compacto branco no tamanho do Fiesta 1.0 2014 (3,935 x 1,765 x 1,487 m, entre-eixos 2,488), frente para o quintal
-function carroF(cx,cz){const W=.8825,br='#ffffff',BR=[1.13,1.135,1.14],VD=hex('#161b1f'),PT='#141415',FL=hex('#cfd8de'),LT2=hex('#a3201c');
-// x, saia, meio, ombro, linha dos vidros, borda do teto, meio do teto, largura, largura no alto
-const S=[[-1.967,.27,.40,.50,.56,.58,.59,.66,.8],[-1.90,.22,.42,.60,.67,.69,.71,.84,.86],[-1.68,.2,.46,.70,.79,.82,.85,.955,.86],[-1.30,.2,.48,.78,.88,.92,.95,.99,.84],[-.95,.2,.5,.82,.94,.98,1.02,1,.82],[-.22,.2,.5,.83,.95,1.39,1.455,1,.68],[.20,.2,.5,.84,.96,1.415,1.482,1,.68],[.28,.2,.5,.84,.963,1.417,1.485,1,.68],[.98,.2,.5,.85,.99,1.40,1.475,1,.67],[1.42,.2,.5,.86,1.01,1.35,1.42,.985,.66],[1.76,.22,.5,.85,1.0,1.03,1.06,.96,.74],[1.90,.24,.48,.76,.88,.90,.91,.92,.8],[1.967,.28,.44,.58,.64,.66,.67,.87,.86]];
-const G=S.map(([x,a,b,c,d,e,f,w,t])=>{const h=[[a,.93],[b,1],[c,.995],[d,.94],[e,t],[f,0]].map(([y,k])=>[y,k*w*W]);return[...h.map(([y,z])=>[cx+x,y,cz+z]),...h.slice(0,5).reverse().map(([y,z])=>[cx+x,y,cz-z])]});
-const n=G.length,m=11,N=G.map((l,i)=>l.map((p,j)=>{const a=G[Math.max(0,i-1)][j],b=G[Math.min(n-1,i+1)][j],c=l[Math.max(0,j-1)],d=l[Math.min(m-1,j+1)],u=b.map((v,k)=>v-a[k]),v=d.map((q,k)=>q-c[k]),q=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]],h=Math.hypot(...q)||1;return q.map(x=>x/h)})),Q=G.map((l,i)=>l.map((p,j)=>luzEm(...p.map((v,k)=>v+N[i][j][k]*.03),N[i][j])));
-for(let i=0;i<n-1;i++)for(let j=0;j<m-1;j++){const f=Math.min(j,9-j);let k=BR;if(f===3&&(i===4||i===5||i===7))k=VD;if(f===4&&(i===4||i===9))k=VD;if(f===2&&i===1)k=FL;if(f===2&&i===10)k=LT2;
-for(const[a,b]of[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]])vert(mv,G[a][b],N[a][b],k,Q[a][b],2)}
-// tampas da frente e de tras
-for(const[i,sx]of[[0,-1],[n-1,1]]){const P=G[i],l=luzEm(P[0][0]+sx*.03,.45,cz,[sx,0,0]);for(let j=1;j<m-1;j++)for(const p of sx<0?[P[0],P[j],P[j+1]]:[P[0],P[j+1],P[j]])vert(mv,p,[sx,0,0],BR,l,2)}
-caixa(mk(cx-1.975,cx-1.95,.3,.4,cz-.42,cz+.42),PT);caixa(mk(cx-1.98,cx-1.95,.43,.5,cz-.2,cz+.2),'#d9d9d4');caixa(mk(cx+1.95,cx+1.975,.3,.36,cz-.6,cz+.6),PT);caixa(mk(cx+1.95,cx+1.98,.46,.56,cz-.2,cz+.2),'#d9d9d4');
-for(const s of[-1,1]){barra([cx-.95,.975,cz+s*W*.88],[cx-.22,1.40,cz+s*W*.69],.022,.022,BR);
-const zp=cz+s*W;for(const x of[-.72,.24,1.02])caixa(mk(cx+x-.004,cx+x+.004,.34,.83,zp-.012,zp+.0015),'#6d7072');for(const x of[.06,.84])caixa(mk(cx+x,cx+x+.13,.74,.765,zp-.01,zp+.012),br);caixa(mk(cx-.7,cx-.58,.93,1.04,zp+(s>0?-.03:-.09),zp+(s>0?.09:.03)),br);
-for(const x of[-1.244,1.244]){const nn=22,l=[.35,.5,.3],disc=(r,z,k,y0=-9)=>{const o=[cx+x,.29,zp+s*z];for(let i=0;i<nn;i++){const f=j=>{const a=j/nn*2*PI;return[cx+x+r*Math.cos(a),Math.max(y0,.29+r*Math.sin(a)),zp+s*z]};s>0?tri(o,f(i),f(i+1),k,2,l):tri(o,f(i+1),f(i),k,2,l)}};
-disc(.35,.002,hex('#0b0b0c'),.2);disc(.29,.006,hex('#19191a'),.0);disc(.185,.010,hex('#b4b8bb'));for(let q=0;q<5;q++){const a=q/5*2*PI+.3,c=[cx+x+.12*Math.cos(a),.29+.12*Math.sin(a),zp+s*.014],e=.03,A=[c[0]-e,c[1]-e,c[2]],B1=[c[0]+e,c[1]-e,c[2]],C1=[c[0]+e,c[1]+e,c[2]],D1=[c[0]-e,c[1]+e,c[2]],k=hex('#3a3c3e');if(s>0){tri(A,B1,C1,k,2,l);tri(A,C1,D1,k,2,l)}else{tri(A,C1,B1,k,2,l);tri(A,D1,C1,k,2,l)}}}}
-for(const x of[-1.244,1.244])caixa(mk(cx+x-.24,cx+x+.24,.0,.4,cz-W+.05,cz+W-.05),PT);
-DUR.push(mk(cx-1.97,cx+1.97,0,1.48,cz-W,cz+W))}
+if(E.fcar)carroF(-4.62,(zi+zc)/2)}
+// carro simples, com a frente para o quintal
+function carroF(cx,cz){const W=.84,L1=hex('#c3c8cd'),vd=hex('#1b2126'),pn=hex('#161617');
+const perfil=(P,w0,w1,k)=>{const n=P.length,o=[P.reduce((a,p)=>a+p[0],0)/n+cx,P.reduce((a,p)=>a+p[1],0)/n,cz],lz=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],q=Math.hypot(...N)||1,m=[0,1,2].map(i=>(a[i]+b[i]+c[i])/3+N[i]/q*.02);return luzEm(...m,N.map(x=>x/q))},T3=(a,b,c,kk)=>tri(a,b,c,kk,2,lz(a,b,c)),hw=p=>w0+(w1-w0)*(p[1]-P[0][1])/(Math.max(...P.map(q=>q[1]))-P[0][1]),pt=(p,s)=>[p[0]+cx,p[1],cz+s*hw(p)];
+for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],kk=typeof k==='function'?k(i):k;T3(pt(a,1),pt(b,1),pt(b,-1),kk);T3(pt(a,1),pt(b,-1),pt(a,-1),kk)}
+for(let i=1;i<n-1;i++)for(const s of[1,-1]){const a=pt(P[0],s),b=pt(P[i],s),c=pt(P[i+1],s),kk=typeof k==='function'?k(-1):k;s>0?T3(a,c,b,kk):T3(a,b,c,kk)}};
+// pontos no sentido horario visto de +z: comeca embaixo na frente (-x)
+perfil([[-2.05,.24],[-2.1,.52],[-1.98,.74],[-1.05,.88],[1.75,.92],[2.05,.8],[2.08,.45],[2.02,.24]],W,W-.03,L1);
+perfil([[-1.12,.87],[-.42,1.38],[.95,1.42],[1.72,.91]],W-.06,W-.2,i=>i===1?L1:vd);
+for(const x of[-.05,.0])caixa(mk(cx+x+.05,cx+x+.1,.9,1.38,cz-W+.12,cz+W-.12),L1);
+for(const x of[-1.3,1.3])for(const s of[-1,1]){const r=.31,z=cz+s*(W-.09),nn=16;for(let i=0;i<nn;i++){const f=(j,rr,zz)=>[cx+x+rr*Math.cos(j/nn*2*PI),r+rr*Math.sin(j/nn*2*PI),zz],zo=z+s*.11,a=f(i,r,zo),b=f(i+1,r,zo),c=[cx+x,r,zo],e=f(i,r,z-s*.1),g=f(i+1,r,z-s*.1),l=[.3,.45,.3];
+if(s>0){tri(c,a,b,pn,2,l)}else tri(c,b,a,pn,2,l);if(s>0){tri(a,e,g,pn,2,l);tri(a,g,b,pn,2,l)}else{tri(a,g,e,pn,2,l);tri(a,b,g,pn,2,l)}
+const h=(j)=>f(j,.19,zo+s*.004),k2=hex('#a5a9ad');if(s>0)tri([cx+x,r,zo+s*.004],h(i),h(i+1),k2,2,l);else tri([cx+x,r,zo+s*.004],h(i+1),h(i),k2,2,l)}}
+for(const s of[-1,1]){caixa(mk(cx-2.09,cx-2.0,.58,.7,cz+s*.6-.17,cz+s*.6+.17),'#eef1f4');caixa(mk(cx+2.0,cx+2.09,.6,.76,cz+s*.64-.13,cz+s*.64+.13),'#8e1d1a');caixa(mk(cx-.72,cx-.58,.92,1.04,cz+s*(W+.05)-.07,cz+s*(W+.05)+.07),L1)}
+DUR.push(mk(cx-2.1,cx+2.1,0,1.42,cz-W,cz+W))}
 
 // guarda-corpo: em cima, cabos de aco em pe da laje ate a viga do teto, a cada 10 cm;
 // na escada, estrutura de metalon preto com vista de madeira no corrimao e cabos de aco em pe entre as barras
@@ -357,7 +353,7 @@ function*monta(){mv=[];mg=[];DUR=[];sem=7;OC=[...EST,...DEG.map(d=>d.slice(0,6))
 if(E.mCozinha)OC.push(mk(-1.6,1,.08,.9,-3.68,-3.1),mk(-1.6,1,1.5,2.15,-3.68,-3.34),mk(1.08,1.72,0,1.75,-3.68,-3.02));
 if(E.mMesa)OC.push(mk(-.1,1.3,.72,.76,-1.9,-1.1));if(E.mSofa)OC.push(mk(-.85,1.1,.08,.82,1.38,2.17),mk(-.25,.55,.3,.35,.45,.9));if(E.mPlanta)OC.push(mk(2.75,3.1,0,.42,-3.45,-3.1));
 if(E.mQuarto)OC.push(mk(-.75,1.15,LJ+.1,LJ+.52,1.15,2.6),mk(-1.9,-.5,LJ,LJ+1.9,.62,1.05));
-if(E.fund){OC.push(mk(AF.x0,AF.x1,AF.y+.041,AF.y+.3,AF.z0,AF.z1));if(E.fcar){const c=CARRO;OC.push(mk(c[0]-1.7,c[0]+1.6,.3,.6,c[1]-.6,c[1]+.6),mk(c[0]-.3,c[0]+1.2,.6,1.2,c[1]-.45,c[1]+.45))}}
+if(E.fund){OC.push(mk(AF.x0,AF.x1,AF.y+.041,AF.y+.3,AF.z0,AF.z1));if(E.fcar)OC.push(mk(-6.6,-2.6,.3,.9,-5.75,-4.15),mk(-5.4,-3.2,.9,1.36,-5.6,-4.3))}
 OA=new Float64Array(OC.flat());NO=OA.length;
 yield*malhaCasa();
 for(const d of DEG)caixa(d,d[6]===5?'#a3a19c':'#80573a',d[6]); // patamares de concreto, degraus de madeira
@@ -594,7 +590,7 @@ if(J.voo)return mex;if(Math.abs(J.y-J.g)>.002){J.y+=(J.g-J.y)*(1-Math.exp(-dt*9)
 function camera(){const as=cv.width/cv.height;let e,c,up=[0,1,0],fv;corte=9;
 if(modo==='andar'){e=[J.x,J.y+1.62,J.z];c=[e[0]-Math.sin(J.yaw)*Math.cos(J.t),e[1]+Math.sin(J.t),e[2]-Math.cos(J.yaw)*Math.cos(J.t)];fv=as<.8?1.36:as<1.3?1.15:1.0;VPm=mul(persp(fv,as,.04,220),olha(e,c,up))}
 else if(modo==='fora'){const k=+$('fatia').value;corte=k>=5.55?9:k;const s=dist*(as<.8?2.05:1);c=[.6,as<.8?1.3-.1375*dist:1.7-.05*dist,-.7];e=[c[0]+s*Math.sin(ph)*Math.sin(th),c[1]+s*Math.cos(ph),c[2]+s*Math.sin(ph)*Math.cos(th)];if(oy){const dx=c[0]-e[0],dz=c[2]-e[2],C=Math.cos(oy),S=Math.sin(oy);c=[e[0]+dx*C+dz*S,c[1],e[2]-dx*S+dz*C]}VPm=mul(persp(.66,as,.3,260),olha(e,c,up))}
-else{corte=andarP?LJ+1.3:1.95;fv=.35;const cx=andarP?-1.5:.18,cz=andarP?2.1:-.6,w=(andarP?6.6:10.2)/as,h=(andarP?4.4:10)*1.42,d=Math.max(w*1.02,h)/2/Math.tan(fv/2)/zoomP;c=[cx+panX,0,cz+panZ];e=[c[0],d+(andarP?LJ:0),c[2]+.001];up=[0,0,-1];VPm=mul(persp(fv,as,2,400),olha(e,c,up))}
+else{corte=andarP?LJ+1.3:1.95;fv=.35;const cx=andarP?-1.5:.18,cz=andarP?2.1:0,w=(andarP?6.6:10.2)/as,h=(andarP?4.4:9)*1.42,d=Math.max(w*1.02,h)/2/Math.tan(fv/2)/zoomP;c=[cx+panX,0,cz+panZ];e=[c[0],d+(andarP?LJ:0),c[2]+.001];up=[0,0,-1];VPm=mul(persp(fv,as,2,400),olha(e,c,up))}
 olho=e}
 const sua=t=>1-(1-t)**2*(1+2*t);
 const lista=()=>Object.values(PORTA).map(p=>[p,p.corre?giraY(p.px+p.ox,p.y,p.pz+sua(p.t)*(p.w+.05),p.a0):giraY(p.px,p.y,p.pz,p.a0+(p.a1-p.a0)*(1-(1-p.t)**2*(1+2*p.t))),giraY(p.px,p.y,p.pz,p.a0)]);
@@ -698,7 +694,7 @@ cores:()=>['Cores e acabamento',`${bts('ab2',ABAS,aba)}`+[
 ()=>`<h3>Cores minimalistas</h3>${bts('de',DENTRO.slice(ND),E.dentro,1,ND)}<h3>Outras cores</h3>${bts('de',DENTRO.slice(0,ND),E.dentro,1)}`,
 ()=>`<h3>Piso</h3>${bts('pi',PISO,E.piso)}<h3>Telha</h3>${bts('te',TELHAS,E.telha)}`,
 ()=>`<h3>Móveis de exemplo</h3><div class="op">${MOB.map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Mostrar na casa</h3><div class="op"><button data-a="guarda" aria-pressed="${E.guarda}">Guarda-corpo</button><button data-a="jardim" aria-pressed="${E.jardim}">Plantas</button></div><p>A casa abre vazia. Os móveis são só para dar noção de espaço.</p>`,
-()=>`<h3>Área dos fundos</h3><div class="op"><button data-a="fund" aria-pressed="${E.fund}">${E.fund?'Tirar a área dos fundos':'Colocar a área dos fundos'}</button></div>${E.fund?`<h3>Mostrar nela</h3><div class="op"><button data-a="fcar" aria-pressed="${E.fcar}">Carro</button><button data-a="fmes" aria-pressed="${E.fmes}">Mesa e cadeiras</button></div>`:''}<table><tr><td>Cobertura</td><td>${br(M-T-AF.x0)} × ${br(AF.z1-AF.z0)} m</td></tr><tr><td>Passagem do carro</td><td>${br(AF.zc-zDiv2-.15)} m livres<br>sobram uns 60 cm de cada lado</td></tr><tr><td>Carro (Fiesta 1.0 2014)</td><td>3,94 × 1,77 m</td></tr><tr><td>Altura livre</td><td>${br(AF.y)} m</td></tr></table>`][aba]()],
+()=>`<h3>Área dos fundos</h3><div class="op"><button data-a="fund" aria-pressed="${E.fund}">${E.fund?'Tirar a área dos fundos':'Colocar a área dos fundos'}</button></div>${E.fund?`<h3>Mostrar nela</h3><div class="op"><button data-a="fcar" aria-pressed="${E.fcar}">Carro</button><button data-a="fmes" aria-pressed="${E.fmes}">Mesa e cadeiras</button></div>`:''}<table><tr><td>Cobertura</td><td>${br(M-T-AF.x0)} × ${br(AF.z1-AF.z0)} m</td></tr><tr><td>Garagem, por dentro do muro</td><td>${br(AF.zc-zDiv2-.15)} m de largura</td></tr><tr><td>Altura livre</td><td>${br(AF.y)} m</td></tr></table>`][aba]()],
 luz:()=>['Luz',`<h3>Hora do dia</h3>${bts('lu',LUZ,E.luz)}<h3>Lâmpadas da casa</h3>${bts('tl',TEMP,E.tl,1)}<div class="op" style="margin-top:7px"><button data-a="lamp" aria-pressed="${E.lamp}">Lâmpadas acesas</button></div><h3>Luz indireta por dentro</h3><div class="op">${[['indF','Em volta do forro'],['indL','Embaixo da laje'],['indE','Degraus da escada'],['indV','Contorno dos vidros']].map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Cor da luz indireta</h3>${bts('ti',TEMP,E.ti,1)}<h3>LED da fachada</h3>${bts('tf',TEMP,E.tf,1)}<div class="op" style="margin-top:7px"><button data-a="led" aria-pressed="${E.led}">LED ligado</button></div><p>Para ver melhor a luz indireta, escolha Noite e apague as lâmpadas.</p>`],
 ar:()=>['Entrada e saída de ar',`<div class="op"><button data-a="arV" aria-pressed="${E.arV&&E.ventA&&!E.ventF}">Ver o ar passando</button><button data-a="ventA" aria-pressed="${E.ventA}">Mostrar aberturas</button></div><p>Azul é ar fresco entrando embaixo. Laranja é ar quente saindo em cima.</p><h3>Dia de poeira</h3><div class="op"><button data-a="abr" aria-pressed="${!E.ventF}">Abertas</button><button data-a="fec" aria-pressed="${E.ventF}">Fechadas</button></div><h3>Ir ver de perto</h3><div class="op">${VER.map((v,i)=>`<button data-a="ver" data-i="${i}">${v[0]}</button>`).join('')}</div><table>${VER.map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}</table><p>As de baixo ficam a 30 cm do chão. As duas do janelão ficam a 10 cm, por baixo da escada: o ar entra ali e sobe pela escada até o 2º andar.</p>`],
 ir:()=>['Ir para',bts('ir',IR.map(x=>x[0]),-1)+'<h3>Sem mexer em nada</h3><div class="op"><button data-a="pas">Passeio automático pela casa</button><button data-a="cor">Abrir a casa por cima</button></div>'],
