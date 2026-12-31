@@ -72,7 +72,7 @@ async function trata(o, lk) {
   // ligação
   if (o.t === 'liga') { if (lig) return manda('ocupado', o.de, { c: o.c }); lig = { c: o.c, q: o.de, video: !!o.video, sdp: o.sdp, est: 'chega', gelo: [], cam: false }; lig.tm = setTimeout(() => acaba('Ligação perdida', false), 45000); toque(true); notifica(a.nome, o.video ? 'Chamada de vídeo. Clique para atender.' : 'Está ligando. Clique para atender.', true); tela(); return }
   if (!lig || o.c !== lig.c || o.de !== lig.q) return;
-  if (o.t === 'atende') { clearTimeout(lig.tm); toque(false); lig.est = 'conecta'; tela(); await lig.pc.setRemoteDescription(o.sdp); await solta() }
+  if (o.t === 'atende') { clearTimeout(lig.tm); toque(false); lig.est = 'conecta'; tela(); await lig.pc.setRemoteDescription(forte(o.sdp)); await solta() }
   else if (o.t === 'gelo') { lig.gelo.push(o.g); await solta() }
   else if (o.t === 'cam') { lig.deleCam = !!o.on; tela() }
   else if (o.t === 'recusa') acaba('Não quis atender', false); else if (o.t === 'ocupado') acaba('Está em outra ligação', false);
@@ -100,7 +100,14 @@ $('som').onclick = acorda; addEventListener('click', () => { if (!som || som.sta
 // ---------- ligação ----------
 let lig = null, frente = true;
 const midia = v => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: v ? camera() : false });
-const camera = () => ({ facingMode: frente ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } });
+const camera = () => ({ facingMode: frente ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } });
+// imagem: começa já com boa velocidade (o padrão começa baixinho e demora a subir) e libera até 4 Mbps
+const G = 'x-google-start-bitrate=2000;x-google-min-bitrate=300;x-google-max-bitrate=4000';
+const forte = d => ({ type: d.type, sdp: d.sdp.split('m=').map(p => p.startsWith('video') ? p.replace(/a=rtpmap:(\d+) (?:VP8|VP9|H264|AV1)\/90000\r\n/g, (l, n) => p.includes(`a=fmtp:${n} `) ? l : l + `a=fmtp:${n} ${G}\r\n`).replace(/a=fmtp:\d+ (?!apt=|x-google)[^\r]*/g, l => l + ';' + G) : p).join('m=') });
+async function capricha(l) { try { const s = l.tv?.sender; if (!s?.track) return; const p = s.getParameters(); if (!p.encodings?.length) return; Object.assign(p.encodings[0], { maxBitrate: 4000000, maxFramerate: 30, scaleResolutionDownBy: 1 }); p.degradationPreference = 'maintain-resolution'; await s.setParameters(p) } catch (e) { } }
+// H264 é o que o iPhone faz direto no chip: imagem melhor e esquenta menos
+function prefere(tv) { try { const c = RTCRtpReceiver.getCapabilities('video').codecs, h = c.filter(x => /H264/i.test(x.mimeType)); if (h.length) tv.setCodecPreferences([...h, ...c.filter(x => !h.includes(x))]) } catch (e) { } }
+async function mede() { const l = lig; if (l?.est !== 'fala') return; let v = '', fraca = false; try { for (const x of (await l.pc.getStats()).values()) { if (x.type === 'inbound-rtp' && x.kind === 'video' && x.frameHeight && l.deleCam) v = Math.min(x.frameWidth, x.frameHeight) + 'p'; if (x.type === 'outbound-rtp' && x.kind === 'video' && l.cam && x.qualityLimitationReason === 'bandwidth') fraca = true } } catch (e) { } l.info = (v ? ', imagem ' + v : '') + (fraca ? '. Sua internet está segurando a imagem' : '') }
 async function abreMidia(v) { try { return await midia(v) } catch (e) { if (v) { try { const s = await midia(false); aviso('Sem câmera aqui. Vai só com a voz.'); return s } catch (_) { } } aviso(e.name === 'NotAllowedError' ? 'Libere o microfone para este site nas permissões do navegador' : 'Não achei microfone neste aparelho'); return null } }
 function liga2(l) {
   const pc = l.pc = new RTCPeerConnection({ iceServers: ICE }); l.dele = new MediaStream(); $('deles').srcObject = l.dele;
@@ -108,7 +115,7 @@ function liga2(l) {
   // a voz toca num elemento separado: junto com um vídeo ainda vazio ela ficaria esperando
   pc.ontrack = e => { const v = e.track.kind === 'video'; if (v) l.dele.addTrack(e.track); else $('voz').srcObject = new MediaStream([e.track]); $(v ? 'deles' : 'voz').play().catch(() => { }) };
   pc.onconnectionstatechange = () => { if (lig !== l) return; const s = pc.connectionState; clearTimeout(l.cai);
-    if (s === 'connected') { l.est = 'fala'; l.ini = l.ini || Date.now(); clearTimeout(l.tm); manda('cam', l.q, { c: l.c, on: l.cam }); tela() } else if (s === 'failed') acaba(l.ini ? 'A ligação caiu' : 'As duas redes não deixaram conectar direto. Tente trocar uma delas, do Wi-Fi para o 4G', true); else if (s === 'disconnected') { l.est = 'conecta'; tela(); l.cai = setTimeout(() => acaba('A ligação caiu', true), 15000) } };
+    if (s === 'connected') { l.est = 'fala'; l.ini = l.ini || Date.now(); clearTimeout(l.tm); capricha(l); manda('cam', l.q, { c: l.c, on: l.cam }); tela() } else if (s === 'failed') acaba(l.ini ? 'A ligação caiu' : 'As duas redes não deixaram conectar direto. Tente trocar uma delas, do Wi-Fi para o 4G', true); else if (s === 'disconnected') { l.est = 'conecta'; tela(); l.cai = setTimeout(() => acaba('A ligação caiu', true), 15000) } };
 }
 async function solta() { const l = lig; if (!l?.pc?.remoteDescription) return; while (l.gelo.length) await l.pc.addIceCandidate(l.gelo.shift()).catch(() => { }) }
 async function telefona(video) {
@@ -117,12 +124,12 @@ async function telefona(video) {
   await manda('liga', q, { c: l.c, video, sdp: l.pc.localDescription.toJSON() }); l.tm = setTimeout(() => acaba('Não atendeu', true), 42000); toque(true); tela()
 }
 // o canal de vídeo existe sempre; ligar a câmera no meio só troca a faixa
-function prende(l, criou) { const [a] = l.s.getAudioTracks(), v = l.s.getVideoTracks()[0] || null; if (criou) { l.pc.addTransceiver(a, { direction: 'sendrecv' }); l.tv = l.pc.addTransceiver(v || 'video', { direction: 'sendrecv' }) } else { const [ta, tv] = l.pc.getTransceivers(); ta.direction = tv.direction = 'sendrecv'; ta.sender.replaceTrack(a); if (v) tv.sender.replaceTrack(v); l.tv = tv } l.cam = !!v; $('meu').srcObject = l.s }
+function prende(l, criou) { const [a] = l.s.getAudioTracks(), v = l.s.getVideoTracks()[0] || null; if (criou) { l.pc.addTransceiver(a, { direction: 'sendrecv' }); l.tv = l.pc.addTransceiver(v || 'video', { direction: 'sendrecv' }); prefere(l.tv) } else { const [ta, tv] = l.pc.getTransceivers(); ta.direction = tv.direction = 'sendrecv'; ta.sender.replaceTrack(a); if (v) tv.sender.replaceTrack(v); l.tv = tv } l.cam = !!v; $('meu').srcObject = l.s }
 async function atende(video) {
   const l = lig; if (!l || l.est !== 'chega') return; clearTimeout(l.tm); l.est = 'conecta'; irmas?.postMessage(l.c); toque(false); acorda(); tela(); const s = await abreMidia(video); if (lig !== l) { s?.getTracks().forEach(t => t.stop()); return } if (!s) { manda('recusa', l.q, { c: l.c }); return acaba('', false) }
-  l.s = s; liga2(l); await l.pc.setRemoteDescription(l.sdp); prende(l, false); await l.pc.setLocalDescription(await l.pc.createAnswer()); await manda('atende', l.q, { c: l.c, sdp: l.pc.localDescription.toJSON() }); l.tm = setTimeout(() => acaba('Não consegui conectar', true), 30000); solta(); tela()
+  l.s = s; liga2(l); await l.pc.setRemoteDescription(forte(l.sdp)); prende(l, false); await l.pc.setLocalDescription(await l.pc.createAnswer()); await manda('atende', l.q, { c: l.c, sdp: l.pc.localDescription.toJSON() }); l.tm = setTimeout(() => acaba('Não consegui conectar', true), 30000); solta(); tela()
 }
-async function mudaCam(on) { const l = lig; if (!l?.tv) return; const v = l.s.getVideoTracks()[0]; if (v) { v.stop(); l.s.removeTrack(v) } if (on) { try { const n = (await navigator.mediaDevices.getUserMedia({ video: camera() })).getVideoTracks()[0]; if (lig !== l) return n.stop(); l.s.addTrack(n); await l.tv.sender.replaceTrack(n) } catch (e) { on = false; aviso('Não consegui abrir a câmera'); await l.tv.sender.replaceTrack(null) } } else await l.tv.sender.replaceTrack(null); l.cam = on; $('meu').srcObject = l.s; manda('cam', l.q, { c: l.c, on }); tela() }
+async function mudaCam(on) { const l = lig; if (!l?.tv) return; const v = l.s.getVideoTracks()[0]; if (v) { v.stop(); l.s.removeTrack(v) } if (on) { try { const n = (await navigator.mediaDevices.getUserMedia({ video: camera() })).getVideoTracks()[0]; if (lig !== l) return n.stop(); l.s.addTrack(n); await l.tv.sender.replaceTrack(n) } catch (e) { on = false; aviso('Não consegui abrir a câmera'); await l.tv.sender.replaceTrack(null) } } else await l.tv.sender.replaceTrack(null); capricha(l); l.cam = on; $('meu').srcObject = l.s; manda('cam', l.q, { c: l.c, on }); tela() }
 function acaba(t, avisa) { const l = lig; if (!l) return; lig = null; clearTimeout(l.tm); clearTimeout(l.cai); toque(false); if (avisa) manda('desliga', l.q, { c: l.c }); l.s?.getTracks().forEach(t => t.stop()); l.pc?.close(); $('deles').srcObject = $('voz').srcObject = $('meu').srcObject = null; if (t) { aviso(t); const d = l.ini ? ' de ' + dura(l) : ''; anota(l.q, { id: sorte(16), av: 1, em: Date.now(), x: l.ini ? (l.video ? 'Vídeo' : 'Ligação') + d : t }) } tela() }
 const dura = l => { const s = (Date.now() - l.ini) / 1000 | 0; return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') };
 const estado = l => ({ chama: 'Chamando', chega: l.video ? 'Chamada de vídeo' : 'Está ligando para você', conecta: 'Conectando', fala: l.ini ? dura(l) : '' })[l.est];
@@ -132,7 +139,12 @@ function tela() {
     : [['mudo', mudo ? 'Sem som' : 'Microfone', 'mic', '', () => { const t = l.s?.getAudioTracks()[0]; if (t) t.enabled = !t.enabled; tela() }, mudo], ['camera', 'Câmera', 'cam', '', () => mudaCam(!l.cam), l.cam], ...(l.cam && movel ? [['virar', 'Virar', 'gira', '', () => { frente = !frente; mudaCam(true) }]] : []), ['desligar', 'Desligar', 'x', 'vm', () => acaba(l.ini ? 'Ligação encerrada' : 'Você cancelou', true)]];
   $('bots').replaceChildren(...B.map(([k, t, i, cl, f, p]) => { const b = document.createElement('button'); b.id = 'b-' + k; b.className = cl; if (p !== undefined) b.setAttribute('aria-pressed', !!p); b.innerHTML = `<span>${svg(i)}</span>${t}`; b.onclick = f; return b }))
 }
-setInterval(() => { if (lig?.est === 'fala') $('qs').textContent = dura(lig) }, 1000);
+setInterval(() => { if (lig?.est === 'fala') $('qs').textContent = dura(lig) + (lig.info || '') }, 1000); setInterval(mede, 2500);
+// tela inicial
+const solto = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad/i.test(navigator.userAgent); let oferta = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); oferta = e; $('tela1').hidden = false }); addEventListener('appinstalled', () => { $('tela1').hidden = true; aviso('Aplicativo instalado') });
+$('tela1').hidden = !!solto || !ios; $('tela1').textContent = movel ? 'Colocar na tela inicial' : 'Instalar no computador';
+$('tela1').onclick = () => { if (oferta) { oferta.prompt(); oferta = null; $('tela1').hidden = true } else $('ajuda').hidden = false }; $('fajuda').onclick = () => $('ajuda').hidden = true;
 $('lvoz').onclick = () => telefona(false); $('lvid').onclick = () => telefona(true);
 
 // ---------- conectar aparelhos pelo mesmo código ----------
