@@ -52,6 +52,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 #folha table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}#folha td{padding:9px 2px;border-top:1px solid var(--fio);vertical-align:top}#folha td+td{text-align:right;color:var(--tx2)}#folha p{margin:12px 0 0;color:var(--tx2);font-size:13px}
 #topo,#mapa,#acao,#barra,#menu,#rotulos{transition:opacity .3s,visibility .3s}
 .limpa #topo,.limpa #mapa,.limpa #rotulos,.limpa #acao,.limpa #corte,.limpa #andares,.limpa #barra,.limpa #menu,.limpa #cheia,.limpa .pad span{visibility:hidden;opacity:0}.limpa #acao{opacity:1}.limpa #acao .pri{visibility:visible;opacity:.85}.limpa .joy{opacity:.38}.limpa .joy.on{opacity:.65}
+#luzes{position:fixed;right:calc(10px + var(--d));top:calc(264px + env(safe-area-inset-top,0px));z-index:3;display:grid;gap:2px;padding:7px 5px 5px;border-radius:16px;background:rgba(16,16,18,.72);box-shadow:inset 0 0 0 1px var(--fio);transition:opacity .3s,visibility .3s;animation:surge .25s ease-out}
+#luzes b{font-size:11px;font-weight:600;color:var(--tx2);text-align:center;padding-bottom:1px}#luzes button{display:grid;grid-template-columns:18px 28px 26px;align-items:center;gap:6px;padding:0 7px;min-height:44px;font-size:13px;color:var(--tx2);text-align:left}#luzes svg{width:18px;height:18px}
+#luzes i{width:26px;height:16px;border-radius:8px;background:#55555b;position:relative;transition:background-color .2s}#luzes i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#f6f4f1;transition:transform .2s}#luzes [aria-checked=true]{color:#ffd9a0}#luzes [aria-checked=true] i{background:#c9853f}#luzes [aria-checked=true] i::after{transform:translateX(10px)}
+.limpa #luzes{visibility:hidden;opacity:0}@media(max-height:520px){#luzes{top:66px;right:calc(62px + var(--d))}}
 @keyframes surge{from{opacity:0;transform:translateY(6px)}}@keyframes sobe{from{opacity:0;transform:translateY(24px)}}
 @media(max-width:639px){.jo #barra{display:none}.jo.menu #barra{display:grid;order:4;animation:sobe .25s ease-out}}
 @media(min-width:640px){#menu{display:none}.jo #barra{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--b);width:min(520px,calc(100% - 340px - var(--e) - var(--d)))}}
@@ -68,6 +72,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 <canvas id="mapa" width="372" height="318" hidden role="button" aria-label="Planta pequena. Toque para ir até o lugar"></canvas>
 <button id="olho" aria-label="Esconder os botões" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20L20 4"/></svg></button>
 <button id="cheia" hidden aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="luzes" role="group" aria-label="Luzes do cômodo" hidden></div>
 <div id="baixo">
 <div id="acao"></div>
 <div id="corte" hidden><label for="fatia">Abrir a casa</label><input id="fatia" type="range" min="0.6" max="5.6" step="0.05" value="5.6"><button id="fatiax">Fechar</button></div>
@@ -82,5 +87,5 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 <div id="barra"><button id="b-portas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3.5 21h17M14.5 12v1.2"/></svg>Portas</button><button id="b-cores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.600-2.100-.5-1.300.4-2.600 1.800-2.600h2.200c1.900 0 3.400-1.500 3.400-3.400C21 7.300 17 3 12 3z"/><path d="M7.500 12.500h.01M9.600 8h.01M14.600 7.800h.01" stroke-width="2.600"/></svg>Cores</button><button id="b-luz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/></svg>Luz</button><button id="b-ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a2.8 2.8 0 1 0-2.6-3.8M3 13h15.5a2.7 2.7 0 1 1-2.5 3.7M3 17h7.5a2 2 0 1 1-1.8 2.9"/></svg>Ar</button><button id="b-ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>Ir para</button><button id="b-med"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500h18v7H3zM7 8.500v3M11 8.500v4M15 8.500v3M19 8.500v0"/></svg>Medidas</button></div>
 </div>
 <script>window.MEU_LINK=location.href.split(/[?#]/)[0];if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
-<script src="casa.js?v=48bfb601"></script>
+<script src="casa.js?v=7a9bef48"></script>
 </body></html>

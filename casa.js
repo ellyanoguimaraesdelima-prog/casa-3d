@@ -7,12 +7,13 @@ const H=2.95+.25,HB=2.30,LJ=HB+.15,TOP=LJ+2.5,JT=LJ+2.0; // alturas
 const xRua=XF+T+2,xm=xRua-.15,zDiv=F+T,zDiv2=zDiv-10,xFundo=xRua-25,gz0=-.55,gz1=.45,cz0=zDiv2+.33,cz1=cz0+2.8; // cz: portao do carro, na frente do corredor livre
 
 // ---------- escolhas da pessoa ----------
-const E={portas:{entrada:[6,0],cozinha:[6,0],escada:[6,0],banheiro:[6,0]},fora:0,dentro:0,piso:0,luz:0,mCozinha:false,mMesa:false,mSofa:false,mBanheiro:false,mQuarto:false,mPlanta:false,ventA:true,ventF:false,arV:false,guarda:true,led:true,jardim:false,telha:0,rot:true,tom:false,fac:0,mur:0,tl:0,tf:0,ti:0,indF:true,indL:true,indE:true,indV:true,lamp:true};
+const E={portas:{entrada:[6,0],cozinha:[6,0],escada:[6,0],banheiro:[6,0]},fora:0,dentro:0,piso:0,luz:0,mCozinha:false,mMesa:false,mSofa:false,mBanheiro:false,mQuarto:false,mPlanta:false,mGav:true,zSl:true,zBl:true,zEl:true,zQl:true,zSf:true,zEf:true,zQf:true,ventA:true,ventF:false,arV:false,guarda:true,led:true,jardim:false,telha:0,rot:true,tom:false,fac:0,mur:0,tl:0,tf:0,ti:0,indF:true,indL:true,indE:true,indV:true,lamp:true};
 const CH='minha-casa-3d-v5';
 const aplica=s=>{if(!s)return;for(const k in E)if(k==='portas'){for(const d in E.portas)if(Array.isArray(s.portas?.[d]))E.portas[d]=[(s.portas[d][0]|0)%7,(s.portas[d][1]|0)%5]}else if(typeof s[k]===typeof E[k])E[k]=s[k]};
 try{const v=localStorage.getItem(CH);if(v)aplica(JSON.parse(v));else aplica(JSON.parse(localStorage.getItem('minha-casa-3d-v4')))}catch(e){}
 // cores pedidas pelo dono: chao cinza e paredes bege; vale uma vez, depois fica o que a pessoa escolher
 if(!E.tom){E.piso=3;E.dentro=5;E.tom=true}
+if(!E.lamp){E.lamp=true;E.zSl=E.zBl=E.zEl=E.zQl=false} // o botao antigo apagava tudo de uma vez
 const salva=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}};
 const MODELOS=['Madeira lisa','Metalon com vidro no meio','Ripada','Vidro fumê','Almofadada','Veneziana','Metalon da sua foto'],ORDEM=[6,1,0,2,3,4,5];
 const MAD=[['Natural','#80573a'],['Escura','#4e2d1a'],['Clara','#c49a66'],['Branca','#ece7dc'],['Preta','#2b2826']];
@@ -106,7 +107,7 @@ portao:{nome:'Portão',ext:1,px:xm+.075,pz:gz0,w:gz1-gz0,h:1.35,y:0,a0:-PI/2,a1:
 for(const k in PORTA){const p=PORTA[k];p.k=k;p.t=0;p.alvo=0;const x2=p.px+Math.cos(p.a0)*p.w,z2=p.pz-Math.sin(p.a0)*p.w;p.cx=(p.px+x2)/2;p.cz=(p.pz+z2)/2;
 p.cx0=[Math.min(p.px,x2)-.04,p.y,Math.min(p.pz,z2)-.04,Math.max(p.px,x2)+.04,p.y+p.h,Math.max(p.pz,z2)+.04]}
 // peças de uma folha: x da dobradiça, altura, espessura. mat 9 = madeira da porta
-const PR='#1c1c1c',MOB=[['mCozinha','Cozinha'],['mMesa','Mesa'],['mSofa','Sofá'],['mBanheiro','Banheiro'],['mQuarto','Quarto'],['mPlanta','Vaso de planta']];
+const PR='#1c1c1c',MOB=[['mCozinha','Cozinha'],['mMesa','Mesa'],['mSofa','Sofá'],['mBanheiro','Banheiro'],['mQuarto','Quarto'],['mPlanta','Vaso de planta'],['mGav','Gaveteiro da escada']];
 function folha(mod,w,h){const o=[],a=(x1,x2,y1,y2,e,c,mt=2,z=0)=>o.push([x1,y1,z-e/2,x2,y2,z+e/2,c,mt]),W=null,y0=.01,alto=h>2.5,q=w-.05;let my=1.05;
 const quadro=(s,e,c,mt)=>{a(0,s,y0,h,e,c,mt);a(w-s,w,y0,h,e,c,mt);a(s,w-s,y0,y0+s,e,c,mt);a(s,w-s,h-s,h,e,c,mt)};
 if(mod===0)a(0,w,y0,h,.045,W,9);
@@ -189,7 +190,7 @@ for(let i=0;i<4;i++)bola(t[0]+.14*Math.cos(i*1.6),t[1]-.12,t[2]+.14*Math.sin(i*1
 const VENT=[['x',XD,200,276,.3,.7],['x',XD,345,421,.3,.7],['x',XD,490,566,.3,.7],['x',M,205,300,2.5,2.9],['x',M,465,560,2.5,2.9],['x',XF,690,766,.3,.7],['x',M,604,678,2.2,2.2],['z',B,80,222,JT-.5,JT-.1],['x',Rt,620,715,JT-.6,JT-.2],['z',B,330,425,JT-.6,JT-.2],
 // entrada embaixo do janelao, por baixo da escada, a 10 cm do chao (o patamar de baixo comeca a 58 cm)
 ['x',L,615,691,.1,.5],['x',L,762,838,.1,.5]];
-let SOL=[],DUR=[],DUROK=[]; // colisão: paredes/degraus e coisas em que não se sobe
+let SOL=[],DUR=[],DUROK=[],TAB=[]; // colisão: paredes/degraus e coisas em que não se sobe
 const mov=(b,c,mt=2,duro=true)=>{caixa(b,c,mt);if(duro)DUR.push(b)};
 const mk=(x1,x2,y1,y2,z1,z2)=>[x1,y1,z1,x2,y2,z2];
 function moveis(){const br='#efece6',ma='#9a6b40',ci='#8d8b86',te='#5d6a63';
@@ -218,6 +219,46 @@ caixa(mk(.18,.2,.02,2,2.35,3.05),'#bfd2d6',10);DUR.push(mk(.17,.21,0,2,2.35,3.05
 if(E.mQuarto){const q=LJ;mov(mk(-.75,1.15,q+.1,q+.3,1.15,2.6),ma,7);mov(mk(-.72,1.1,q+.3,q+.52,1.18,2.57),'#f3efe8');caixa(mk(1.1,1.16,q,q+1.05,1.1,2.65),ma,7);caixa(mk(-.74,.35,q+.33,q+.55,1.16,2.59),'#a9785a');for(const z of[1.28,1.95])caixa(mk(.62,1.05,q+.52,q+.63,z,z+.52),'#fff');
 mov(mk(.75,1.15,q,q+.45,.68,1.05),ma,8);mov(mk(-1.9,-.5,q,q+1.9,.62,1.05),ma,1);for(const x of[-1.44,-.97])caixa(mk(x,x+.01,q+.05,q+1.86,1.05,1.055),'#3b2a1c')}}
 
+// interruptores (duas teclas: luz e LED) perto de cada porta, e tomadas baixas. n = para que lado a placa olha
+function eletrica(){const pl=(x,y,z,nx,nz,w,h,k)=>{const b=(u1,u2,y1,y2,d1,d2,c)=>{const q=nx?[x+nx*d1,x+nx*d2].sort((a,b)=>a-b):[x+u1,x+u2],r=nx?[z+u1,z+u2]:[z+nz*d1,z+nz*d2].sort((a,b)=>a-b);caixa(mk(q[0],q[1],y+y1,y+y2,r[0],r[1]),c)};
+b(-w/2,w/2,-h/2,h/2,0,.008,'#efeeea');if(k>0){const s=(w-.02)/k;for(let i=0;i<k;i++){const a=-w/2+.01+i*s;b(a+.003,a+s-.003,-h/2+.012,h/2-.012,.008,.013,'#fbfaf7');b(a+s/2-.007,a+s/2+.007,h/2-.026,h/2-.022,.013,.0145,i?'#d9952f':'#5a5a5c')}}
+else for(const u of w>.1?[-.032,.032]:[0]){b(u-.022,u+.022,-.022,.022,.008,.0095,'#dcdad4');for(const v of[-.009,0,.009])b(u+v-.0025,u+v+.0025,v?-.0025:-.0065,v?.0025:-.0015,.0095,.0102,'#2a2a2b')}};
+const i=1.1,t=.3;pl(XD-T,i,.58,-1,0,.085,.12,2);pl(M+T,i,DZ[1]+.2,1,0,.085,.12,2);pl(M+T,i,SZ[1]+.14,1,0,.085,.12,2);pl(BX[1]+.16,i,C+T,0,1,.08,.12,1);pl(-1.75,LJ+i,F-T,0,-1,.085,.12,2);
+pl(M+T,t,-2.7,1,0,.13,.08,0);pl(M+T,t,-.05,1,0,.13,.08,0);pl(.6,1.1,Z0+T,0,1,.13,.08,0);pl(-1.1,1.1,Z0+T,0,1,.13,.08,0);pl(2.6,t,F-T,0,-1,.13,.08,0);pl(0,t,C-T,0,-1,.13,.08,0);pl(-1,LJ+t,F-T,0,-1,.13,.08,0);pl(.7,LJ+t,F-T,0,-1,.13,.08,0)}
+// gaveteiro da escada: tablado ripado na altura do 1o degrau, gavetas embaixo dos degraus e nicho de livros e cameras.
+// tudo fica 20 cm acima do chao e longe da parede do janelao, para o ar das aberturas de baixo continuar passando
+const GAVE=()=>({e:LJ/14,cx:L+T+LE,za:B+T+LE,zb:F-T-LE,xd:M-T-.12,p0:.2});
+const GAVC=()=>{const{cx,za,zb,xd,p0,e}=GAVE(),zm=(za+zb)/2;return[mk(cx-.58,cx-.02,p0,5*e-.06,za+.01,zm),mk(cx-.58,cx-.02,p0,7*e-.06,zm,zb-.005),mk(cx+.02,xd,p0,1.66,zb+.52,zb+.54),mk(cx+.02,cx+.04,p0,1.66,zb+.02,zb+.54),mk(xd-.02,xd,p0,1.66,zb+.02,zb+.54)]};
+function cilz(x,y,z0,z1,r,c,n=16){const k=hex(c),q=[[0,0,-1],[0,0,1]].map((N,i)=>luzEm(x,y,i?z1:z0,N)),P=(j,z)=>[x+r*Math.cos(j/n*2*PI),y+r*Math.sin(j/n*2*PI),z];
+for(let j=0;j<n;j++){const a=P(j,z0),b=P(j+1,z0),c1=P(j+1,z1),d=P(j,z1);tri(a,b,c1,k,2,q[0]);tri(a,c1,d,k,2,q[0]);tri([x,y,z0],b,a,k,2,q[0]);tri([x,y,z1],d,c1,k,2,q[1])}}
+function lente(x,y0,y1,z,r,n=14){const k=[.022,.022,.024],l=luzEm(x,y1,z,[0,1,0]);for(let j=0;j<n;j++){const P=(j,y,q=1)=>[x+r*q*Math.cos(j/n*2*PI),y,z+r*q*Math.sin(j/n*2*PI)],a=P(j,y0),b=P(j+1,y0),c=P(j+1,y1),d=P(j,y1);tri(a,c,b,k,2,l);tri(a,d,c,k,2,l);tri([x,y1,z],c,d,k,2,l);tri([x,y1+.0015,z],P(j+1,y1+.0015,.72),P(j,y1+.0015,.72),[.05,.09,.13],2,l)}}
+function gaveteiro(){const{e,cx,za,zb,xd,p0}=GAVE(),mad='#80573a',pt='#1b1b1c',cl='#8f6646',zm=(za+zb)/2,led=(x1,x2,y1,y2,z1,z2)=>caixa(mk(x1,x2,y1,y2,z1,z2),'#ffd080',6);
+// tablado
+TAB.push(mk(cx,xd,0,e,za,zb));{const n=10,w=(zb-za)/n;for(let i=0;i<n;i++)caixa(mk(cx,xd,e-.028,e,za+i*w+.006,za+(i+1)*w-.006),mad,8)}
+for(const x of[cx+.03,(cx+xd)/2,xd-.05])caixa(mk(x,x+.04,0,e-.028,za+.03,zb-.03),pt);
+// gavetas embaixo do lance do meio (abrem para o tablado)
+const col=(z1,z2,y1,n,ab)=>{caixa(mk(cx-.58,cx-.02,p0,y1,z1,z2),pt);const h=(y1-p0)/n;for(let i=0;i<n;i++){const o=i===ab?.3:0,a=p0+i*h+.005,b=p0+(i+1)*h-.005;caixa(mk(cx-.02+o,cx+o,a,b-.022,z1+.006,z2-.006),mad,7);caixa(mk(cx-.02+o,cx-.008+o,b-.022,b,z1+.006,z2-.006),pt);
+if(o){const zi=z1+.02,zf=z2-.02,x0=cx-.02;caixa(mk(x0,x0+o,a+.01,a+.03,zi,zf),pt);caixa(mk(x0,x0+o,a+.03,b-.05,zi,zi+.015),cl,8);caixa(mk(x0,x0+o,a+.03,b-.05,zf-.015,zf),cl,8);caixa(mk(x0,x0+o,a+.03,a+.075,zi+.015,zf-.015),'#2c2d2f');
+for(const[dx,dz,r]of[[.08,.1,.036],[.08,.22,.042],[.08,.35,.034],[.2,.1,.04],[.2,.22,.034]])lente(x0+dx,a+.05,a+.13,zi+dz,r);caixa(mk(x0+.15,x0+.25,a+.075,a+.14,zi+.3,zi+.42),'#141415')}}};
+col(za+.012,zm-.004,5*e-.06,3,-1);col(zm+.004,zb-.012,7*e-.06,4,2);
+// duas gavetinhas nos degraus de baixo
+for(const[a,b,k]of[[cx+.01,cx+.27,3],[cx+.28,cx+.53,2]]){const y1=k*e-.046;caixa(mk(a,b,e+.006,y1,za-.5,za-.03),pt);caixa(mk(a+.004,b-.004,e+.01,y1-.018,za-.03,za-.01),mad,8);caixa(mk(a+.004,b-.004,y1-.018,y1,za-.03,za-.02),pt)}
+// nicho embaixo do lance de cima
+const n1=cx+.02,n2=xd,z0=zb+.02,z1=zb+.54,yt=1.66,pr=[p0,.66,1.16];
+for(const x of[n1,n2-.02])caixa(mk(x,x+.02,p0,yt,z0,z1),pt);caixa(mk(n1,n2,p0,yt,z1-.02,z1),mad,1);caixa(mk(n1,n2,yt,yt+.025,z0,z1),mad,8);for(const y of pr)caixa(mk(n1+.02,n2-.02,y,y+.025,z0+.005,z1-.02),mad,8);
+for(const y of[pr[1],pr[2],yt])led(n1+.03,n2-.03,y-.01,y-.002,z1-.05,z1-.035);led(cx+.02,xd-.02,.13,.138,zb-.012,zb-.004);
+const w=n2-n1-.04,X=n1+.02;
+// livros em cima
+{let x=X+.03,i=0;const cs=['#e8e2d4','#2f4a55','#8a3b2a','#1f2021','#b5a998','#6b7057','#d8cbb3','#454749','#bb785c','#efebe2'];const y=pr[2]+.025;while(x<X+w*.62){const t=.022+((i*7)%5)*.006,h=.24+((i*5)%7)*.018,d=.17+((i*3)%4)*.012;caixa(mk(x,x+t,y,y+h,z1-.04-d-.06,z1-.1),cs[i%10]);x+=t+.0015;i++}
+let yy=y;for(const[a,b,c]of[[.0,.24,'#1f2021'],[.01,.22,'#e8e2d4'],[.02,.23,'#8a3b2a']]){caixa(mk(X+w*.7+a,X+w*.7+b,yy,yy+.035,z0+.12,z0+.32),c);yy+=.036}}
+// camera, lentes e estabilizador no meio
+{const y=pr[1]+.025,x=X+.12,z=z0+.2;caixa(mk(x,x+.15,y,y+.095,z,z+.07),'#161617');caixa(mk(x+.045,x+.105,y+.095,y+.125,z+.01,z+.06),'#161617');caixa(mk(x+.115,x+.15,y,y+.1,z-.02,z+.07),'#1d1d1f');cilz(x+.07,y+.048,z-.11,z,.038,'#101011');cilz(x+.07,y+.048,z-.113,z-.109,.03,'#33506a');cilz(x+.07,y+.048,z-.05,z-.035,.0395,'#8a3b2a');
+lente(X+.38,y,y+.1,z+.05,.037);lente(X+.47,y,y+.14,z+.05,.04);
+const g=X+.68,zz=z+.03;for(const a of[0,1,2]){const q=a/3*2*PI+.5;barra([g,y+.03,zz],[g+.1*Math.cos(q),y+.008,zz+.1*Math.sin(q)],.007,.007,hex('#1b1b1c'))}tronco([[g,y+.02,zz],[g,y+.2,zz]],.02,.018,[.03,.03,.033]);caixa(mk(g-.03,g+.03,y+.2,y+.235,zz-.03,zz+.03),'#232325');caixa(mk(g+.02,g+.095,y+.21,y+.228,zz-.012,zz+.012),'#2c2c2f');caixa(mk(g+.08,g+.1,y+.21,y+.36,zz-.014,zz+.014),'#2c2c2f');caixa(mk(g-.02,g+.095,y+.335,y+.352,zz-.012,zz+.012),'#2c2c2f');caixa(mk(g-.055,g+.045,y+.27,y+.335,zz-.035,zz+.02),'#161617');cilz(g-.01,y+.302,zz-.1,zz-.035,.026,'#101011')}
+// maletas embaixo
+{const y=pr[0]+.025,mal=(a,b,h,c)=>{caixa(mk(a,b,y,y+h,z0+.04,z0+.4),c);caixa(mk(a-.004,b+.004,y+h*.62,y+h*.62+.012,z0+.036,z0+.404),'#0c0c0d');for(const u of[.22,.78])caixa(mk(a+(b-a)*u-.02,a+(b-a)*u+.02,y+h*.5,y+h*.74,z0+.028,z0+.04),'#4a4a4e');caixa(mk((a+b)/2-.06,(a+b)/2+.06,y+h*.36,y+h*.42,z0+.02,z0+.034),'#0c0c0d')};mal(X+.04,X+.5,.3,'#242527');mal(X+.55,X+w-.04,.24,'#6b6a4f')}
+DUR.push(mk(cx-.58,cx,p0,.74,za,zb),mk(cx,xd,p0,1.55,z0,z1))}
+
 // guarda-corpo: em cima, cabos de aco em pe da laje ate a viga do teto, a cada 10 cm;
 // na escada, estrutura de metalon preto com vista de madeira no corrimao e cabos de aco em pe entre as barras
 const GX=M-T+.05,GZ=[B+T,F-T-LE-.02],CABO='#d9dcde';
@@ -229,9 +270,9 @@ const trecho=(u,v)=>{const so=(w,h)=>[w[0],w[1]+h,w[2]];barra(so(u,.09),so(v,.09
 const k=Math.max(2,Math.round(Math.hypot(v[0]-u[0],v[2]-u[2])/.1));for(let i=1;i<k;i++){const w=u.map((c,j)=>c+(v[j]-c)*i/k);cabo(w[0],w[2],w[1]+.1,w[1]+1.045)}};
 DUR.push(mk(GX-.03,GX+.03,q,tp,a,b));
 // lateral aberta da escada: três trechos inclinados, acompanhando os degraus
-const x=L+T+LE-.025,z1=B+T+LE-.025,z2=F-T-LE+.025,Y=k=>k*LJ/14,A=[L+T+LE+.76,Y(1),z1],c1=[x,Y(5),z1],c2=[x,LJ*.66,z2],D=[GX,q,b-.02];
+const x=L+T+LE-.025,z1=B+T+LE-.025,z2=F-T-LE+.025,Y=k=>k*LJ/14,A=E.mGav?[L+T+LE+.5,Y(2),z1]:[L+T+LE+.76,Y(1),z1],c1=[x,Y(5),z1],c2=[x,LJ*.66,z2],D=[GX,q,b-.02];
 const poste=(px,pz,pe,topo)=>caixa(mk(px-p/2,px+p/2,pe,topo,pz-p/2,pz+p/2),PR);
-poste(A[0],A[2],Y(1),A[1]+1.045);poste(x,z1,Y(4),c1[1]+1.045);poste(x,2.2,Y(7),(c1[1]+c2[1])/2+1.06);poste(x,z2,Y(9),c2[1]+1.045);poste(-2.74,z2,Y(11),c2[1]+(q-c2[1])*(-2.74-x)/(GX-x)+1.045);
+poste(A[0],A[2],E.mGav?Y(2):Y(1),A[1]+1.045);poste(x,z1,Y(4),c1[1]+1.045);poste(x,2.2,Y(7),(c1[1]+c2[1])/2+1.06);poste(x,z2,Y(9),c2[1]+1.045);poste(-2.74,z2,Y(11),c2[1]+(q-c2[1])*(-2.74-x)/(GX-x)+1.045);
 trecho(A,c1);trecho(c1,c2);trecho(c2,D);
 DUR.push(mk(x,A[0]+.02,.2,1.95,z1-.02,z1+.02),mk(x-.02,x+.02,.52,LJ*.66+1.1,z1,z2),mk(x,GX,LJ*.65,LJ+1.1,z2-.02,z2+.02))}
 // vista de madeira: a mesma da folha das portas, com o veio no comprimento
@@ -313,7 +354,7 @@ function*monta(){mv=[];mg=[];DUR=[];sem=7;OC=[...EST,...DEG.map(d=>d.slice(0,6))
 if(E.mCozinha)OC.push(mk(-1.6,1,.08,.9,-3.68,-3.1),mk(-1.6,1,1.5,2.15,-3.68,-3.34),mk(1.08,1.72,0,1.75,-3.68,-3.02));
 if(E.mMesa)OC.push(mk(-.1,1.3,.72,.76,-1.9,-1.1));if(E.mSofa)OC.push(mk(-.85,1.1,.08,.82,1.38,2.17),mk(-.25,.55,.3,.35,.45,.9));if(E.mPlanta)OC.push(mk(2.75,3.1,0,.42,-3.45,-3.1));
 if(E.mQuarto)OC.push(mk(-.75,1.15,LJ+.1,LJ+.52,1.15,2.6),mk(-1.9,-.5,LJ,LJ+1.9,.62,1.05));
-OA=new Float64Array(OC.flat());NO=OA.length;
+if(E.mGav)OC.push(...GAVC());OA=new Float64Array(OC.flat());NO=OA.length;
 yield*malhaCasa();
 for(const d of DEG)caixa(d,d[6]===5?'#a3a19c':'#80573a',d[6]); // patamares de concreto, degraus de madeira
 for(const l of LAMP){const y=l[1]-(l[1]===HB?0:.028);caixa(mk(l[0]-.16,l[0]+.16,y-.03,y-.001,l[2]-.16,l[2]+.16),'#fff4dc',6)}
@@ -323,7 +364,7 @@ if(E.ventA){const FE='#121214',LA=E.ventF?'#2e2e32':'#47474d';for(const[o,c,a,b,
 const k=6,d=(y1-y0-.06)/k;for(let i=0;i<k;i++)bx(p+.03,q-.03,y0+.03+i*d+(E.ventF?.002:.012),y0+.03+(i+1)*d-(E.ventF?.002:.022),t+.004,LA)}
 for(const s of[-1,1])caixa(mk(Rt+(s<0?-T-.02:T),Rt+(s<0?-T:T+.02),1.8,2.0,n(812),n(836)),'#f4f3f0');
 const cz=n(824);caixa(mk(Rt+T,Rt+T+.11,1.85,H,cz-.055,cz+.055),'#e9e4da');caixa(mk(Rt+T,Rt+T+.11,H+.04,4.0,cz-.055,cz+.055),'#c9ccce');caixa(mk(Rt+T-.0,Rt+T+.2,4.06,4.09,cz-.12,cz+.12),'#c9ccce');caixa(mk(Rt+T+.05,Rt+T+.06,4,4.06,cz-.005,cz+.005),'#c9ccce')}
-if(E.guarda)guardaCorpo();forros();telhado();if(E.led)fitaLed();luzInd();moveis();yield 0;externo();
+if(E.guarda)guardaCorpo();forros();telhado();if(E.led)fitaLed();luzInd();moveis();eletrica();TAB=[];if(E.mGav)gaveteiro();yield 0;externo();
 // por ultimo, para cobrir os outros vidros que ficam atras
 caixa(mk(L-.03,L+.03,LJ,JT,(B+F)/2-.02,(B+F)/2+.02),'#1d1d1d');caixa(mk(L-.006,L+.006,LJ,JT,B+.15,F-.15),'#15181a',12);caixa(mk(BX[1],Rt-T,LJ,H,B-.005,B+.005),'#15181a',12);
 caixa(mk(Rt-.005,Rt+.005,LJ,H,B+T,F-T-1),'#15181a',12); // fumê inteiro, sem moldura
@@ -342,7 +383,7 @@ void main(){vec4 w=uM*vec4(p,1.);vP=w.xyz;vO=p;vN=mat3(uM)*nn;vC=c;vL=l;vT=int(m
 const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 in vec3 vP,vN,vC,vL,vO;flat in int vT;in vec4 vS;out vec4 o;
-uniform sampler2DShadow uSh;uniform sampler2D uFoto;uniform int uNat;uniform vec3 uSun,uSunC,uSky,uHor,uAmb,uLamp,uWall,uOutC,uFac,uMur,uTl,uTf,uTi,uIndC,uInd,uLedC,uWood,uEye;uniform float uCut,uBoost,uOn,uFog,uLed;uniform int uOut,uFl,uGr;uniform float uVi;
+uniform sampler2DShadow uSh;uniform sampler2D uFoto;uniform int uNat;uniform vec4 uLz;uniform vec3 uLf;uniform vec3 uSun,uSunC,uSky,uHor,uAmb,uLamp0,uWall,uOutC,uFac,uMur,uTl,uTf,uTi,uIndC,uInd,uLedC,uWood,uEye;uniform float uCut,uBoost,uOn,uFog,uLed;uniform int uOut,uFl,uGr;uniform float uVi;
 float quadroLed(float u,float w,vec4 q){if(w<-.02||uVi<=0.)return 0.;vec2 p=vec2(u,vP.y),o=max(max(q.xz-p,p-q.yw),vec2(0.));float d=length(o),fd=mix(1.,smoothstep(0.,.8,w),smoothstep(0.,.4,o.x));if(d==0.){vec2 m=min(p-q.xz,q.yw-p);d=min(m.x,m.y);}d=length(vec2(d,w));return fd*uVi*.34/(d*1.9+.11)*exp(-d*1.5);}
 
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -363,7 +404,10 @@ if(casa&&vP.y>uCut&&vP.x<${f(XF+.8)}&&vP.x>${f(L-.8)}&&vP.z>${f(Z0-.8)})discard;
 vec3 N=normalize(vN),V=normalize(uEye-vP);
 if(!casa&&uCut<5.5&&vP.y<.05&&vP.z>${f(Z0-T)}&&vP.z<${f(F+T)}&&vP.x>${f(L-T)}&&vP.x<${f(XF+T)}&&(vP.x>${f(M-T)}||vP.z>${f(B-T)})&&(vP.x<${f(XD+T)}||vP.z>${f(ZE-T)})){o=vec4(.17,.12,.09,1.);return;}
 if(!gl_FrontFacing){if(vT==0&&uCut<5.5){o=vec4(.17,.12,.09,1.);return;}N=-N;}
-float D=distance(uEye,vP),det=1.-smoothstep(5.,16.,D);vec3 A=lin(vC),q=vP+vN*.2;vec2 fw=vec2(.0008+D*.0011);float em=0.,al=1.,sp=0.;
+float D=distance(uEye,vP),det=1.-smoothstep(5.,16.,D);vec3 A=lin(vC),q=vP+vN*.2,zz=vP+vN*.1;
+bool zAlto=(zz.x<${f(M)}&&zz.z>${f(B)})||(zz.x<${f(Rt)}&&zz.z>${f(B)}&&zz.y>${f(HB+.08)}),zBa=!zAlto&&zz.x<${f(Rt)}&&zz.z>${f(C)};float zq=smoothstep(${f(M-.7)},${f(M+.7)},vP.x);
+float zL=zBa?uLz.y:zAlto?min(1.,mix(uLz.z+uLz.w*.3,uLz.w+uLz.z*.2,zq)):uLz.x,zF=zAlto?min(1.,mix(uLf.y+uLf.z*.25,uLf.z+uLf.y*.15,zq)):uLf.x;vec3 uLamp=uLamp0*mix(.04,1.,zL);
+vec2 fw=vec2(.0008+D*.0011);float em=0.,al=1.,sp=0.;
 if(vT==0){float u=abs(vN.x)>.5?vP.z:vP.x,y=vP.y;vec2 w=vec2(u,y);
 if(!(${DEN})){
 if(vP.y>${f(FT2-.02)}||(vN.y<.5&&vP.y>${f(F2-.002)}))A=chapa(w);
@@ -397,19 +441,19 @@ if(vT==4)E+=uSunC*.18*max(0.,-nl)+uSunC*.04;
 if(uLed>0.&&vP.y<${f(F2+.006)}&&!(${DEN})){vec4 sg[9]=vec4[9](${LEDS.map(l=>`vec4(${l.slice(0,4).map(v=>v.toFixed(3)).join()})`).join()}),sn[9]=vec4[9](${LEDS.map(l=>`vec4(${l.slice(4).map(v=>v.toFixed(2)).join()})`).join()});float t=0.;
 for(int i=0;i<9;i++){vec4 n=sn[i];if(vP.y>n.z+.006||vP.y<n.w)continue;vec2 a=sg[i].xy,b=sg[i].zw,e=b-a;if(dot(vP.xz-a,n.xy)<-.02)continue;float k=clamp(dot(vP.xz-a,e)/dot(e,e),0.,1.);vec3 c=vec3(a+e*k+n.xy*.035,0.).xzy;c.y=n.z-.01;vec3 l=c-vP;float d=length(l);t+=(.22+max(0.,dot(N,l/max(d,.001))))/(d*1.7+.16)*exp(-d*.42);}
 E+=uLedC*t*uLed;}
-if(!(${DEN}))E+=uIndC*quadroLed(vP.z,${f(L-T)}-vP.x,vec4(${IV[3].slice(3).map(v=>v.toFixed(3)).join()}));
+if(!(${DEN}))E+=uIndC*uLf.y*quadroLed(vP.z,${f(L-T)}-vP.x,vec4(${IV[3].slice(3).map(v=>v.toFixed(3)).join()}));
 if(uInd.x+uInd.y+uInd.z+uVi>0.&&(${DEN})){vec3 z=vP+vN*.1;bool es=z.x<${f(M)}&&z.z>${f(B)},ci=es||(z.x<${f(Rt)}&&z.z>${f(B)}&&z.y>${f(HB+.08)}),ba=!ci&&z.x<${f(Rt)}&&z.z>${f(C)};
 if(!ba){vec4 sg[13]=vec4[13](${[...IA,...IB].map(l=>`vec4(${l.slice(0,4).map(v=>v.toFixed(3)).join()})`).join()}),sn[13]=vec4[13](${[...IA,...IB].map(l=>`vec4(${l.slice(4).map(v=>v.toFixed(3)).join()})`).join()});float t=0.;if(!ci){t+=quadroLed(vP.x,${f(B-T)}-vP.z,vec4(${IV[0].slice(3).map(v=>v.toFixed(3)).join()}))+quadroLed(vP.z,vP.x-(${f(Rt+T)}),vec4(${IV[1].slice(3).map(v=>v.toFixed(3)).join()}));}else if(es)t+=quadroLed(vP.z,vP.x-(${f(L+T)}),vec4(${IV[2].slice(3).map(v=>v.toFixed(3)).join()}));
 for(int i=ci?${IA.length}:0;i<(ci?13:${IA.length});i++){vec4 n=sn[i];vec2 a=sg[i].xy,b=sg[i].zw,e=b-a;if(vP.y>n.z+.004||dot(vP.xz-a,n.xy)<-.02)continue;float k0=dot(vP.xz-a,e)/dot(e,e),k=clamp(k0,0.,1.),hp=dot(vP.xz-a,n.xy),fd=mix(1.,smoothstep(0.,.9,hp),smoothstep(0.,.4,abs(k0-k)*length(e)));if(n.w>.5&&vP.x>${f(Rt+T-.01)}&&vP.z>${f(B-T-.01)})continue;if(n.w>.5)fd*=mix(1.,smoothstep(0.,.8,n.z-vP.y),smoothstep(0.,.5,max(${f(B-T)}-vP.z,vP.x-${f(Rt-T)})));vec2 c=a+e*k+n.xy*.02;vec3 l=vec3(c.x,n.z-.01,c.y)-vP;float d=length(l);t+=fd*(n.w<.5?uInd.x:uInd.y)*(.20+max(0.,dot(N,l/max(d,.001))))/(d*1.9+.14)*exp(-d*.55);}
 if(es&&uInd.z>0.){vec4 eg[${IE.length}]=vec4[${IE.length}](${IE.map(l=>`vec4(${l.slice(0,4).map(v=>v.toFixed(3)).join()})`).join()});float ey[${IE.length}]=float[${IE.length}](${IE.map(l=>l[6].toFixed(3)).join()});
 for(int i=0;i<${IE.length};i++){if(vP.y>ey[i]+.004)continue;vec2 a=eg[i].xy,e=eg[i].zw-a;float k=clamp(dot(vP.xz-a,e)/dot(e,e),0.,1.);vec2 c=a+e*k;vec3 l=vec3(c.x,ey[i]-.008,c.y)-vP;float d=length(l);t+=uInd.z*(.15+max(0.,dot(N,l/max(d,.001))))/(d*2.6+.10)*exp(-d*3.2)*.55;}}
-E+=uIndC*t;}}
+E+=uIndC*t*zF;}}
 vec3 K=A*E;
 if(sp>0.){vec3 R=reflect(-V,N);float fr=sp*pow(1.-max(dot(N,V),0.),3.);K+=(uAmb*1.3+uLamp*.8+uHor*vL.x)*fr;}
 if(vT==10){float fr=pow(1.-abs(dot(N,V)),4.);K=A*(uAmb*.5+uHor*.35+uLamp*.12)+mix(uHor,uSky,.5)*(.10+.6*fr);al=mix(max(.36,1.-dot(vC,vec3(.333))*1.05),.95,fr);}
 if(vT==12){vec3 R=reflect(-V,N);float fr=pow(1.-abs(dot(N,V)),4.);bool jan=vP.x<${f(L+.1)};bool cima=jan?(uEye.x>${f(L)}&&uEye.x<${f(XF)}&&uEye.z>${f(Z0)}&&uEye.z<${f(F)}&&uEye.y<${f(TOP+.05)}):uEye.y>${f(LJ+.05)}&&uEye.x<${f(Rt)}&&uEye.z>${f(B)};
 vec3 am=(uAmb*1.1+uLamp*.45)*(.55+.45*smoothstep(-.5,.7,R.y));if(cima){K=am*.02+am*fr*.25;al=.26+.3*fr;}else{K=vec3(.010,.012,.014)+am*(.055+.5*fr);al=.985;if(jan)K=vec3(.012,.015,.018)+mix(uHor,uSky,clamp(R.y*1.6+.2,0.,1.))*(.13+.6*fr);}}
-if(em>0.)K=vec3(1.9,1.65,1.25)*(vC.b<.6?uTi:vC.b<.75?uTf:uTl)*(vC.b<.75?max(em,.75):em);
+if(em>0.)K=vec3(1.9,1.65,1.25)*(vC.b<.6?uTi:vC.b<.75?uTf:uTl)*(vC.b<.6?max(zF,.05)*max(em,.75):vC.b<.75?max(em,.75):em*max(zL,.10));
 float fg=uFog*(1.-exp(-max(0.,D-30.)*.009));K=mix(K,uHor*.9,fg);
 K=(K*(2.51*K+.03))/(K*(2.43*K+.59)+.14);o=vec4(pow(clamp(K,0.,1.),vec3(1./2.2)),al);}`;
 const VC=`#version 300 es
@@ -466,9 +510,9 @@ const LZ=[{s:[.62,.62,-.48],sc:[2.0,1.8,1.5],sky:[.34,.50,.82],hor:[.66,.74,.84]
 let oy=0,modo='fora',th=2.5,ph=1.33,dist=16,andarP=0,zoomP=1,panX=0,panZ=0,corte=9,auto=null;
 const J={x:7.9,z:-.05,y:0,yaw:PI/2,t:0,vx:0,vz:0};let olho=[0,0,0],VPm=ID;
 const RP=.19;
-function solidos(){SOL=[...EST.map(b=>[b,0]),...DEG.map(b=>[b,0]),...DUROK.map(b=>[b,1]),...Object.values(PORTA).filter(p=>p.t<.6).map(p=>[p.cx0,2,p]),[mk(L-.05,L+.05,LJ,JT,B,F),0],[mk(M+T,Rt-T,LJ,H,B-.04,B+.04),0],[mk(Rt-.04,Rt+.04,LJ,H,B+T,F-T-1),0]]}
+function solidos(){SOL=[...EST.map(b=>[b,0]),...DEG.map(b=>[b,0]),...TAB.map(b=>[b,0]),...DUROK.map(b=>[b,1]),...Object.values(PORTA).filter(p=>p.t<.6).map(p=>[p.cx0,2,p]),[mk(L-.05,L+.05,LJ,JT,B,F),0],[mk(M+T,Rt-T,LJ,H,B-.04,B+.04),0],[mk(Rt-.04,Rt+.04,LJ,H,B+T,F-T-1),0]]}
 function choque(x,z,y){let r=null;for(const s of SOL){const b=s[0],lo=y+(s[1]===1?.06:.5),hi=y+1.7;if(b[4]<=lo||b[1]>=hi)continue;const dx=x-Math.max(b[0],Math.min(x,b[3])),dz=z-Math.max(b[2],Math.min(z,b[5]));if(dx*dx+dz*dz<RP*RP){if(s[2])return s;r=s}}return r}
-function chaoEm(x,z,y){let g=0;for(const l of[EST,DEG])for(const b of l)if(x>b[0]-.02&&x<b[3]+.02&&z>b[2]-.02&&z<b[5]+.02&&b[4]<=y+.5&&b[4]>g)g=b[4];return g}
+function chaoEm(x,z,y){let g=0;for(const l of[EST,DEG,TAB])for(const b of l)if(x>b[0]-.02&&x<b[3]+.02&&z>b[2]-.02&&z<b[5]+.02&&b[4]<=y+.5&&b[4]>g)g=b[4];return g}
 function anda(dx,dz){const k=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.05));for(let i=0;i<k;i++)for(const[a,b]of[[dx/k,0],[0,dz/k]]){if(!a&&!b)continue;const x=J.x+a,z=J.z+b;if(x<-17.9||x>14||z<-14||z>14)continue;const c=choque(x,z,J.g);if(c){if(c[2]&&!c[2].alvo){abre(c[2],1)}continue}const g=chaoEm(x,z,J.g);if(g<J.g-.5)continue;J.x=x;J.z=z;J.g=g}}
 J.g=0;
 const noVao=p=>{const b=p.cx0,g=RP+.06;return modo==='andar'&&Math.abs(p.y-J.g)<1&&J.x>b[0]-g&&J.x<b[3]+g&&J.z>b[2]-g&&J.z<b[5]+g};
@@ -590,7 +634,7 @@ if(sombra!==false){gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SM,SM)
 const d=(o,m)=>{if(!o||!o.n)return;gl.uniformMatrix4fv(P3.u.uM,false,m);gl.bindVertexArray(o.v);gl.drawArrays(gl.TRIANGLES,0,o.n)};d(casaM,ID);for(const[p,m1]of ps)d(p.mo,mFolha(p,m1));gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);sombra=false}
 gl.bindFramebuffer(gl.FRAMEBUFFER,men?men.f:null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 if(corte>=9){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}
-P1=corte<9?comCorte():P1n;const u=P1.u;gl.useProgram(P1.p);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,foto);gl.uniform1i(u.uFoto,1);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.uV,false,VPm);gl.uniformMatrix4fv(u.uS,false,sv);gl.uniform3fv(u.uSun,S);gl.uniform3fv(u.uSunC,z.sc);gl.uniform3fv(u.uSky,z.sky);gl.uniform3fv(u.uHor,z.hor);gl.uniform3fv(u.uAmb,z.amb);const q3=(a,b)=>a.map((v,i)=>v*b[i]),tl=TLAMP[E.tl]||TLAMP[0],ki=[.30,.75,1.0][E.luz]||.3,fc=E.fac&&CFAC[E.fac]?LINc(CFAC[E.fac][1]):[.026,.026,.027],mc0=LINc(CMUR[0][1]);gl.uniform3fv(u.uLamp,q3(z.l,tl).map(v=>E.lamp?v:v*.04));gl.uniform3fv(u.uTl,E.lamp?tl:[.12,.13,.15]);gl.uniform3fv(u.uTi,TLAMP[E.ti]||TLAMP[0]);gl.uniform3fv(u.uIndC,TLED[E.ti]||TLED[0]);gl.uniform3fv(u.uInd,[E.indF?ki:0,E.indL?ki:0,E.indE?ki:0]);gl.uniform1f(u.uVi,E.indV?ki:0);gl.uniform3fv(u.uTf,TLAMP[E.tf]||TLAMP[0]);gl.uniform3fv(u.uLedC,TLED[E.tf]||TLED[0]);gl.uniform3fv(u.uFac,fc);gl.uniform3fv(u.uMur,LINc((CMUR[E.mur]||CMUR[0])[1]).map((v,i)=>v/mc0[i]));gl.uniform1i(u.uGr,E.fac===E.mur?1:0);gl.uniform3fv(u.uWall,hex(DENTRO[E.dentro][1]));gl.uniform3fv(u.uOutC,hex((CFORA[E.fora-NF]||CFORA[0])[1]));gl.uniform3fv(u.uEye,olho);gl.uniform1f(u.uCut,corte);gl.uniform1f(u.uBoost,modo==='planta'?.12:corte<9?.22:0);gl.uniform1f(u.uOn,z.on);gl.uniform1f(u.uLed,E.led?[.18,.6,1.05][E.luz]:0);gl.uniform1f(u.uFog,modo==='planta'?0:1);gl.uniform1i(u.uOut,E.fora);gl.uniform1i(u.uFl,E.piso);gl.uniform3fv(u.uWood,[.5,.3,.2]);
+P1=corte<9?comCorte():P1n;const u=P1.u;gl.useProgram(P1.p);gl.bindTexture(gl.TEXTURE_2D,shT);gl.uniform1i(u.uSh,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,foto);gl.uniform1i(u.uFoto,1);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.uV,false,VPm);gl.uniformMatrix4fv(u.uS,false,sv);gl.uniform3fv(u.uSun,S);gl.uniform3fv(u.uSunC,z.sc);gl.uniform3fv(u.uSky,z.sky);gl.uniform3fv(u.uHor,z.hor);gl.uniform3fv(u.uAmb,z.amb);const q3=(a,b)=>a.map((v,i)=>v*b[i]),tl=TLAMP[E.tl]||TLAMP[0],ki=[.30,.75,1.0][E.luz]||.3,fc=E.fac&&CFAC[E.fac]?LINc(CFAC[E.fac][1]):[.026,.026,.027],mc0=LINc(CMUR[0][1]);gl.uniform3fv(u.uLamp0,q3(z.l,tl));gl.uniform4fv(u.uLz,[E.zSl,E.zBl,E.zEl,E.zQl].map(Number));gl.uniform3fv(u.uLf,[E.zSf,E.zEf,E.zQf].map(Number));gl.uniform3fv(u.uTl,tl);gl.uniform3fv(u.uTi,TLAMP[E.ti]||TLAMP[0]);gl.uniform3fv(u.uIndC,TLED[E.ti]||TLED[0]);gl.uniform3fv(u.uInd,[E.indF?ki:0,E.indL?ki:0,E.indE?ki:0]);gl.uniform1f(u.uVi,E.indV?ki:0);gl.uniform3fv(u.uTf,TLAMP[E.tf]||TLAMP[0]);gl.uniform3fv(u.uLedC,TLED[E.tf]||TLED[0]);gl.uniform3fv(u.uFac,fc);gl.uniform3fv(u.uMur,LINc((CMUR[E.mur]||CMUR[0])[1]).map((v,i)=>v/mc0[i]));gl.uniform1i(u.uGr,E.fac===E.mur?1:0);gl.uniform3fv(u.uWall,hex(DENTRO[E.dentro][1]));gl.uniform3fv(u.uOutC,hex((CFORA[E.fora-NF]||CFORA[0])[1]));gl.uniform3fv(u.uEye,olho);gl.uniform1f(u.uCut,corte);gl.uniform1f(u.uBoost,modo==='planta'?.12:corte<9?.22:0);gl.uniform1f(u.uOn,z.on);gl.uniform1f(u.uLed,E.led?[.18,.6,1.05][E.luz]:0);gl.uniform1f(u.uFog,modo==='planta'?0:1);gl.uniform1i(u.uOut,E.fora);gl.uniform1i(u.uFl,E.piso);gl.uniform3fv(u.uWood,[.5,.3,.2]);
 const d=(o,m)=>{if(!o||!o.n)return;gl.uniformMatrix4fv(u.uM,false,m);gl.bindVertexArray(o.v);gl.drawArrays(gl.TRIANGLES,0,o.n)};
 const cor=p=>{if(!p.ext){gl.uniform3fv(u.uWood,hex(MAD[E.portas[p.k][1]][1]));gl.uniform1i(u.uNat,E.portas[p.k][1]?0:1)}};cor(PORTA.escada);d(casaM,ID);
 for(const[p,m1,m0]of ps){cor(p);d(p.mo,mFolha(p,m1));d(p.mb,m0)}
@@ -622,7 +666,15 @@ let painel='',pSel='entrada',ultA='';
 const nomeP=p=>p.nome.replace(/^P/,'p');
 function ui(){for(const k of['fora','andar','planta'])$('m-'+k).setAttribute('aria-pressed',modo===k);$('ctl').hidden=modo==='planta'||(modo==='fora'?!!painel:!!auto||guiado||(!!painel&&innerHeight<900&&innerWidth<900));$('mapa').hidden=modo!=='andar';$('corte').hidden=modo!=='fora'||!!painel||!verCorte;$('andares').hidden=modo!=='planta'||!!painel;$('a0').setAttribute('aria-pressed',!andarP);$('a1').setAttribute('aria-pressed',!!andarP);
 for(const k of['portas','cores','luz','ar','ir','med'])$('b-'+k).setAttribute('aria-pressed',painel===k);{const c=document.body.classList,j=!$('ctl').hidden&&!painel;if(painel||!j)menu=false;c.toggle('jo',j);c.toggle('menu',menu);c.toggle('pn',!!painel);$('menu').setAttribute('aria-expanded',menu)}ultA='';acoes();acorda()}
-function acoes(){let l=[];{const t=modo==='fora'?'Girar, subir e descer':foraDaCasa()?'Lados: rodear a casa':'Arraste para andar',n=$('joyt');if(n.textContent!==t)n.textContent=t}const o=$('onde');
+// luz de cada comodo: l = lampada, f = LED. Entrada e vao embaixo da laje sao abertos para a sala, entao contam como sala
+const ZONAS=[{n:'Sala',l:'zSl',f:'zSf',art:'da sala'},{n:'Banheiro',l:'zBl',art:'do banheiro'},{n:'Escada',l:'zEl',f:'zEf',art:'da escada'},{n:'Quarto',l:'zQl',f:'zQf',art:'do quarto'}];
+const zonaDe=k=>ZONAS[{Escada:2,Banheiro:1,'Quarto de cima':3}[k]??0];
+function ligaZona(k){E[k]=!E[k];let g=false;if(k[2]==='f'&&E[k]){const q=k==='zSf'?['indF','indL']:k==='zEf'?['indE','indF']:['indF'];if(!q.some(x=>E[x])){for(const x of q)E[x]=true;g=true}}salva();ultL='';acoes();acorda();if(g)setTimeout(()=>constroi(),30)}
+let ultL='';
+function luzes(){const c=modo==='andar'&&!painel&&!guiado&&!auto?onde():null,z=c&&zonaDe(c.k),id=z?z.n+E[z.l]+(z.f?E[z.f]:''):'';if(id===ultL)return;ultL=id;const d=$('luzes');d.hidden=!z;if(!z)return;
+const bt=(k,t,ic)=>`<button data-z="${k}" role="switch" aria-checked="${E[k]}" aria-label="${t} ${z.art}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${t}</span><i></i></button>`;
+d.innerHTML=`<b>${z.n}</b>`+bt(z.l,'Luz','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.600 10.800c.7.6 1.100 1.300 1.100 2.200h5c0-.9.4-1.600 1.100-2.200A6 6 0 0 0 12 3z"/>')+(z.f?bt(z.f,'LED','<path d="M4 8h16v5H4zM7 17v2M12 17v3M17 17v2"/>'):'')}
+function acoes(){luzes();let l=[];{const t=modo==='fora'?'Girar, subir e descer':foraDaCasa()?'Lados: rodear a casa':'Arraste para andar',n=$('joyt');if(n.textContent!==t)n.textContent=t}const o=$('onde');
 if(modo==='andar'){const c=onde();const t=c?`<b>${c.k}</b>${medC(c)}, altura ${br(c.h)} m`:`<b>${J.x>xm?'Rua':J.x>XD?'Frente da casa':'Quintal'}</b>Terreno de 10 × 25 m`;if(o.innerHTML!==t)o.innerHTML=t;o.hidden=false;
 if(auto||guiado)l=[['Parar o passeio','pri',paraTudo,'parar']];else{if(J.voo)l.push(['Voltar ao chão','pri',pousa,'chao']);const p=J.voo?null:perto();if(p){l.push([(p.alvo?'Fechar ':'Abrir ')+(p.ext?'portão':'porta'),'pri',()=>{abre(p,p.alvo?0:1);ui()},'a'+p.k+p.alvo]);if(!p.ext){l.push(['Trocar porta','',()=>troca(p),'t'+p.k]);const q=E.portas[p.k][0];if(q===6||q===1)l.push([q===6?'Pôr vidro':'Tirar vidro','',()=>{E.portas[p.k][0]=q===6?1:6;fazPorta(p);salva();ui();aviso(q===6?'Com vidro no meio':'Toda de madeira')},'v'+p.k+q])}}
 const nx=(a,b,d,y)=>Math.hypot(J.x-a,J.z-b)<d&&Math.abs(J.g-y)<.5;if(c?.k==='Escada'&&J.g<.5||nx(-1.6,1.25,.8,0))l.push(['Subir a escada','',()=>segue([[J.x,J.z],...SOBE.slice(J.x<-2.1?2:0)],1),'s']);else if(nx(-1.4,3.2,1.1,LJ))l.push(['Descer a escada','',()=>segue([[J.x,J.z],...[...SOBE].reverse()],1),'d'])}}
@@ -633,6 +685,7 @@ function clareia(){if(!calmo.matches&&cv.animate)cv.animate([{opacity:.15},{opac
 function vaiModo(k){arX=arY=vx=vy=vox=voz=vr=vg=vo=oy=0;clareia();joySolta();modo=k;auto=giro=null;fila=[];guiado=false;for(const q in TEC)TEC[q]=0;sombra=true;solidos();ui()}
 function entrar(){vaiModo('andar');J.ja=1;coloca(2.6,-2.9,0,2.45,.08);abrePainel('')}
 $('m-entrar').onclick=entrar;
+$('luzes').onclick=e=>{const b=e.target.closest('button');if(b)ligaZona(b.dataset.z)};
 function andaFora(){const e=[Math.sin(th),Math.cos(th)];vaiModo('andar');J.ja=1;const P=[[8.3,-.05,PI/2],[4.6,-5.5,2.6],[-6.6,-3.4,-2],[-7,1.5,-1.5]];let b=P[0],m=-9;for(const p of P){const q=((p[0]-.2)*e[0]+p[1]*e[1])/Math.hypot(p[0]-.2,p[1]);if(q>m){m=q;b=p}}coloca(b[0],b[1],0,b[2],.08);sai();ui()}
 function passeio(){for(const k in PORTA)PORTA[k].alvo=0;comanda([{comeca:'Rua'},...TOUR])}
 function troca(p){ultA='';const e=E.portas[p.k];e[0]=ORDEM[(ORDEM.indexOf(e[0])+1)%7];fazPorta(p);salva();if(painel==='portas')abrePainel('portas');acorda();aviso(`${p.nome}: ${MODELOS[e[0]]}`)}
@@ -640,7 +693,7 @@ let tAv;function aviso(t){const o=$('acao');let b=$('aviso');if(!b){b=document.c
 const mini=(i,c)=>{const p=folha(i,.8,2.1).filter(b=>b[5]>0).sort((a,b)=>a[5]-b[5]);return`<svg viewBox="-.03 -.03 .86 2.16" aria-hidden="true">${p.map(b=>`<rect x="${b[0].toFixed(3)}" y="${(2.1-b[4]).toFixed(3)}" width="${(b[3]-b[0]).toFixed(3)}" height="${(b[4]-b[1]).toFixed(3)}" fill="${b[7]===11?(c?MAD[c][1]:"#b5682c"):b[7]===9?MAD[c][1]:b[7]===10?'#8fa4ad':b[6]}"${b[7]===9?' stroke="#0005" stroke-width=".008"':''}/>`).join('')}</svg>`};
 const bts=(id,l,s,cor,o=0)=>`<div class="op ${cor?'cor':''}">${l.map((x,i)=>`<button id="${id}${i+o}" data-a="${id}" data-i="${i+o}" aria-pressed="${i+o===s}">${cor?`<i style="background:${x[1]}"></i>${x[0]}`:x}</button>`).join('')}</div>`;
 const CURTO={entrada:'Entrada',cozinha:'Cozinha',escada:'Escada',banheiro:'Banheiro'};
-const IR=[['Rua',[7.9,-.05,0,PI/2]],['Sala',[2.6,.1,0,.75]],['Cozinha',[.4,-.1,0,.25]],['Entrada',[1.75,3.3,0,-.9]],['Banheiro',[-1.65,2.6,0,-2.35,-.32]],['Escada',[-1.05,1.22,0,PI/2]],['Quarto de cima',[-1.6,3.25,LJ,-.95,-.15]],['Quintal',[-8.2,-1.4,0,-1.75]]];
+const IR=[['Rua',[7.9,-.05,0,PI/2]],['Sala',[2.6,.1,0,.75]],['Cozinha',[.4,-.1,0,.25]],['Entrada',[1.75,3.3,0,-.9]],['Banheiro',[-1.65,2.6,0,-2.35,-.32]],['Escada',[-1.05,1.22,0,PI/2]],['Quarto de cima',[-1.6,3.25,LJ,-.95,-.15]],['Quintal',[-8.2,-1.4,0,-1.75]],['Gaveteiro',[-2.5,1.85,LJ/14,2.25,-.5]]];
 const ABAS=['Fachada','Por fora','Por dentro','Piso e telha','Móveis'];let aba=0;
 // leva a pessoa para onde a cor aparece
 const verDentro=()=>{if(modo==='fora'||modo==='andar'&&!onde()){vaiModo('andar');J.ja=1;coloca(2.6,.1,0,.75)}},verFora=()=>{if(modo==='andar'&&onde())vaiModo('fora')};
@@ -651,8 +704,8 @@ cores:()=>['Cores e acabamento',`${bts('ab2',ABAS,aba)}`+[
 ()=>`<h3>Cores minimalistas</h3>${bts('fo',CFORA,E.fora,1,NF)}<h3>Revestimentos</h3>${bts('fo',FORA,E.fora)}`,
 ()=>`<h3>Cores minimalistas</h3>${bts('de',DENTRO.slice(ND),E.dentro,1,ND)}<h3>Outras cores</h3>${bts('de',DENTRO.slice(0,ND),E.dentro,1)}`,
 ()=>`<h3>Piso</h3>${bts('pi',PISO,E.piso)}<h3>Telha</h3>${bts('te',TELHAS,E.telha)}`,
-()=>`<h3>Móveis de exemplo</h3><div class="op">${MOB.map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Mostrar na casa</h3><div class="op"><button data-a="guarda" aria-pressed="${E.guarda}">Guarda-corpo</button><button data-a="jardim" aria-pressed="${E.jardim}">Plantas</button></div><p>A casa abre vazia. Os móveis são só para dar noção de espaço.</p>`][aba]()],
-luz:()=>['Luz',`<h3>Hora do dia</h3>${bts('lu',LUZ,E.luz)}<h3>Lâmpadas da casa</h3>${bts('tl',TEMP,E.tl,1)}<div class="op" style="margin-top:7px"><button data-a="lamp" aria-pressed="${E.lamp}">Lâmpadas acesas</button></div><h3>Luz indireta por dentro</h3><div class="op">${[['indF','Em volta do forro'],['indL','Embaixo da laje'],['indE','Degraus da escada'],['indV','Contorno dos vidros']].map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Cor da luz indireta</h3>${bts('ti',TEMP,E.ti,1)}<h3>LED da fachada</h3>${bts('tf',TEMP,E.tf,1)}<div class="op" style="margin-top:7px"><button data-a="led" aria-pressed="${E.led}">LED ligado</button></div><p>Para ver melhor a luz indireta, escolha Noite e apague as lâmpadas.</p>`],
+()=>`<h3>Móveis de exemplo</h3><div class="op">${MOB.map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Mostrar na casa</h3><div class="op"><button data-a="guarda" aria-pressed="${E.guarda}">Guarda-corpo</button><button data-a="jardim" aria-pressed="${E.jardim}">Plantas</button></div><p>Fora o gaveteiro da escada, a casa abre vazia. Os móveis são só para dar noção de espaço.</p>`][aba]()],
+luz:()=>['Luz',`<h3>Hora do dia</h3>${bts('lu',LUZ,E.luz)}<h3>Lâmpadas da casa</h3>${bts('tl',TEMP,E.tl,1)}<div class="op" style="margin-top:7px">${ZONAS.map(z=>`<button data-a="zo" data-i="${z.l}" aria-pressed="${E[z.l]}">${z.n}</button>`).join('')}</div><h3>LED de cada cômodo</h3><div class="op">${ZONAS.filter(z=>z.f).map(z=>`<button data-a="zo" data-i="${z.f}" aria-pressed="${E[z.f]}">${z.n}</button>`).join('')}</div><h3>Luz indireta por dentro</h3><div class="op">${[['indF','Em volta do forro'],['indL','Embaixo da laje'],['indE','Degraus da escada'],['indV','Contorno dos vidros']].map(([k,t])=>`<button data-a="${k}" aria-pressed="${E[k]}">${t}</button>`).join('')}</div><h3>Cor da luz indireta</h3>${bts('ti',TEMP,E.ti,1)}<h3>LED da fachada</h3>${bts('tf',TEMP,E.tf,1)}<div class="op" style="margin-top:7px"><button data-a="led" aria-pressed="${E.led}">LED ligado</button></div><p>Dentro da casa, o botão de luz do cômodo aparece no canto da tela. Para ver melhor o LED, escolha Noite e apague as lâmpadas.</p>`],
 ar:()=>['Entrada e saída de ar',`<div class="op"><button data-a="arV" aria-pressed="${E.arV&&E.ventA&&!E.ventF}">Ver o ar passando</button><button data-a="ventA" aria-pressed="${E.ventA}">Mostrar aberturas</button></div><p>Azul é ar fresco entrando embaixo. Laranja é ar quente saindo em cima.</p><h3>Dia de poeira</h3><div class="op"><button data-a="abr" aria-pressed="${!E.ventF}">Abertas</button><button data-a="fec" aria-pressed="${E.ventF}">Fechadas</button></div><h3>Ir ver de perto</h3><div class="op">${VER.map((v,i)=>`<button data-a="ver" data-i="${i}">${v[0]}</button>`).join('')}</div><table>${VER.map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}</table><p>As de baixo ficam a 30 cm do chão. As duas do janelão ficam a 10 cm, por baixo da escada: o ar entra ali e sobe pela escada até o 2º andar.</p>`],
 ir:()=>['Ir para',bts('ir',IR.map(x=>x[0]),-1)+'<h3>Sem mexer em nada</h3><div class="op"><button data-a="pas">Passeio automático pela casa</button><button data-a="cor">Abrir a casa por cima</button></div>'],
 med:()=>['Medidas',`<div class="op"><button data-a="rot" aria-pressed="${E.rot}">Mostrar medidas na tela</button></div><table>${COM.map(c=>`<tr><td>${c.k}</td><td>${medC(c)}<br>altura ${br(c.h)} m</td></tr>`).join('')}${Object.keys(CURTO).map(k=>`<tr><td>${PORTA[k].nome}${PORTA[k].corre?', de correr':''}</td><td>${br(PORTA[k].w)} × ${br(PORTA[k].h)} m</td></tr>`).join('')}<tr><td>Portão do carro</td><td>${br(cz1-cz0)} m de passagem<br>duas folhas de ${br((cz1-cz0)/2)} m</td></tr><tr><td>Escada</td><td>14 espelhos de ${br(LJ/14*100,1)} cm<br>largura 1,00 m, dois patamares de concreto de 1 × 1 m<br>3, 4 e 4 degraus de madeira, piso de 26 a 27 cm</td></tr><tr><td>Vidro fumê entre a sala e o quarto</td><td>${br(Rt-T-BX[1])} × ${br(H-LJ)} m<br>da porta do banheiro até a coluna</td></tr><tr><td>Vidro fumê entre a entrada e o quarto</td><td>${br(F-B-2*T-1)} × ${br(H-LJ)} m<br>do pilar até 1 m do muro</td></tr><tr><td>Janelão fumê da escada</td><td>${br(F-B-.3)} × ${br(JT-LJ)} m<br>dois vidros, divisória no meio</td></tr><tr><td>Laje do quarto</td><td>a ${br(LJ)} m do chão</td></tr><tr><td>Guarda-corpo</td><td>em cima: cabos de aço em pé, a cada 10 cm,<br>da laje até a viga do teto<br>na escada: metalon preto, madeira no corrimão<br>e cabos de aço, 1,10 m de altura</td></tr><tr><td>Fachada</td><td>frente ${br(F-Z0+2*T+.5)} m, lateral ${br(FX-M+T+.4)} m, fundos ${br(B-Z0+.5)} m<br>de 2,95 a ${br(FT)} m de altura<br>50 cm para fora na rua e na lateral,<br>40 cm nos fundos,<br>${br(FX-XD-T)} m em cima da porta</td></tr><tr><td>Faixa do andar de cima</td><td>30 cm para fora, 90 cm de altura<br>${br(FT2)} m no ponto mais alto</td></tr><tr><td>Telhado</td><td>caída de 5% da frente para os fundos;<br>em cima da entrada, para a frente</td></tr><tr><td>Viga em cima das portas</td><td>${br((H-2.95)*100,0)} cm, de 2,95 a ${br(H)} m</td></tr><tr><td>Forro</td><td>junta de ${br(JD*100,1)} cm em volta</td></tr><tr><td>Pilar do corredor</td><td>15 × 15 cm, 2,50 m de altura<br>passagem com ${br(BX[1]-M-3*T)} m livres</td></tr><tr><td>Paredes</td><td>15 cm</td></tr><tr><td>Terreno</td><td>10 × 25 m<br>casa a 2 m da rua</td></tr></table><p>Medida livre, de parede a parede por dentro, tirada do modelo. Confira na obra antes de comprar ou cortar.</p>`]};
@@ -662,12 +715,12 @@ $('folha').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==
 if(a==='qp'){pSel=Object.keys(CURTO)[i];const q=PORTA[pSel];if(modo!=='andar')vaiModo('andar');q.alvo=0;coloca(q.ver[0],q.ver[1],q.y,q.ver[2])}
 if(a==='mo'){E.portas[pSel][0]=i;fazPorta(p)}if(a==='cm'){E.portas[pSel][1]=i;acorda()}
 if(a==='todas'){for(const k in E.portas){E.portas[k]=[...E.portas[pSel]];fazPorta(PORTA[k])}aviso('Todas as portas trocadas')}if(a==='ab')abre(p,p.alvo?0:1);
-if(a==='ab2'){aba=i;abrePainel(painel);$('folha').scrollTop=0;return}if(a==='fc'){E.fac=i;verFora()}if(a==='mu'){E.mur=i;verFora()}if(a==='tl')E.tl=i;if(a==='ti'){E.ti=i;verDentro()}if(a==='lamp')E.lamp=!E.lamp;if(a==='tf')E.tf=i;if(a==='fo'){E.fora=i;verFora()}if(a==='de'){E.dentro=i;verDentro()}if(a==='pi')E.piso=i;if(a==='lu'){E.luz=i;sombra=true}if(a==='rot')E.rot=!E.rot;
+if(a==='ab2'){aba=i;abrePainel(painel);$('folha').scrollTop=0;return}if(a==='fc'){E.fac=i;verFora()}if(a==='mu'){E.mur=i;verFora()}if(a==='tl')E.tl=i;if(a==='ti'){E.ti=i;verDentro()}if(a==='zo'){ligaZona(b.dataset.i);return abrePainel(painel)}if(a==='tf')E.tf=i;if(a==='fo'){E.fora=i;verFora()}if(a==='de'){E.dentro=i;verDentro()}if(a==='pi')E.piso=i;if(a==='lu'){E.luz=i;sombra=true}if(a==='rot')E.rot=!E.rot;
 if(a in E&&a[0]==='m'||a==='ventA'||a==='guarda'||a==='led'||a==='jardim'||a.startsWith?.('ind')){E[a]=!E[a];if(a.startsWith('ind'))verDentro();salva();abrePainel(painel);aviso('Atualizando a casa');setTimeout(()=>constroi(),30);return}
 if(a==='te'){E.telha=i;salva();abrePainel(painel);aviso('Trocando a telha');setTimeout(()=>constroi(),30);return}
 if(a==='ver'){vaiModo('andar');coloca(...VER[i][2]);return abrePainel('')}
 if(a==='arV'||a==='abr'||a==='fec'){const f0=E.ventF,m0=E.ventA;if(a==='arV'){E.arV=!soprando();if(E.arV){E.ventA=true;E.ventF=false}}else E.ventF=a==='fec';salva();abrePainel(painel);acorda();if(E.ventF!==f0||E.ventA!==m0){aviso(E.ventF?'Fechadas: a poeira fica lá fora':'Aberturas abertas');setTimeout(()=>constroi(),30)}return}
-if(a==='ir'){const q=IR[i][1];vaiModo('andar');coloca(...q);if(IR[i][0]==='Escada')abre(PORTA.escada,1);painel='';return abrePainel('')}if(a==='pas')return passeio();if(a==='cor'){vaiModo('fora');verCorte=true;return abrePainel('')}
+if(a==='ir'){const q=IR[i][1];vaiModo('andar');coloca(...q);if(IR[i][0]==='Escada'||IR[i][0]==='Gaveteiro')abre(PORTA.escada,1);painel='';return abrePainel('')}if(a==='pas')return passeio();if(a==='cor'){vaiModo('fora');verCorte=true;return abrePainel('')}
 salva();abrePainel(painel)};
 for(const k of['portas','cores','luz','ar','ir','med'])$('b-'+k).onclick=()=>{const p=modo==='andar'&&perto();if(k==='portas'&&p&&!p.ext)pSel=p.k;abrePainel(painel===k?'':k)};
 for(const k of['fora','andar','planta'])$('m-'+k).onclick=()=>{if(k==='andar'&&modo!=='andar'&&!J.ja){J.ja=1;coloca(...[2.6,.1,0,.75])}vaiModo(k)};
