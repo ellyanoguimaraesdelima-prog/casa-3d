@@ -9,7 +9,7 @@ const xRua=XF+T+2,xm=xRua-.15,zDiv=F+T,zDiv2=zDiv-10,xFundo=xRua-25,gz0=-.55,gz1
 // ---------- escolhas da pessoa ----------
 const E={portas:{entrada:[6,0],cozinha:[6,0],escada:[6,0],banheiro:[6,0]},fora:0,dentro:0,piso:0,luz:0,mCozinha:false,mMesa:false,mSofa:false,mBanheiro:false,mQuarto:false,mPlanta:false,mGav:true,zSl:true,zBl:true,zEl:true,zQl:true,zSf:true,zEf:true,zQf:true,ventA:true,ventF:false,arV:false,guarda:true,corr:false,led:true,jardim:false,telha:0,rot:true,tom:false,fac:0,mur:0,tl:0,tf:0,ti:0,indF:true,indL:true,indE:true,indV:true,lamp:true};
 const CH='minha-casa-3d-v5';
-const aplica=s=>{if(!s)return;for(const k in E)if(k==='portas'){for(const d in E.portas)if(Array.isArray(s.portas?.[d]))E.portas[d]=[(s.portas[d][0]|0)%7,(s.portas[d][1]|0)%5]}else if(typeof s[k]===typeof E[k])E[k]=s[k]};
+const aplica=s=>{if(!s)return;for(const k in E)if(k==='portas'){for(const d in E.portas)if(Array.isArray(s.portas?.[d]))E.portas[d]=[(s.portas[d][0]|0)%7,(s.portas[d][1]|0)%5]}else if(k!=='corr'&&typeof s[k]===typeof E[k])E[k]=s[k]}; // o corrimao nunca volta sozinho: a casa sempre abre sem ele
 try{const v=localStorage.getItem(CH);if(v)aplica(JSON.parse(v));else aplica(JSON.parse(localStorage.getItem('minha-casa-3d-v4')))}catch(e){}
 // cores pedidas pelo dono: chao cinza e paredes bege; vale uma vez, depois fica o que a pessoa escolher
 if(!E.tom){E.piso=3;E.dentro=5;E.tom=true}
