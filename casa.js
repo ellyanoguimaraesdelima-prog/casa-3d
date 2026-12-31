@@ -729,12 +729,16 @@ $('menu').onclick=()=>{menu=!menu;ui()};$('a0').onclick=()=>{andarP=0;panX=panZ=
 $('mapa').onclick=e=>{if(J.voo)pousa();const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*372,y=(e.clientY-r.top)/r.height*318,wx=(x-16)/36+L,wz=(y-22)/36+Z0,g=J.g>1.3?LJ:0,q=chaoEm(wx,wz,g);if(Math.abs(q-g)<.3&&!choque(wx,wz,q))coloca(wx,wz,q,J.yaw);else aviso('Aí tem parede ou móvel. Toque num espaço livre.')};
 document.querySelectorAll('[data-k]').forEach(b=>{if(b.tagName!=='BUTTON')return;const k=b.dataset.k,on=v=>{TEC[k]=v;b.classList.toggle('on',!!v);if(v)acorda()};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}on(1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on(0);b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')on(1)};b.onkeyup=b.onblur=()=>on(0)});
 // joystick: quanto mais longe do centro, mais rapido anda
-function fazJoy(joy,bola,poe){let jid=null;
+function fazJoy(joy,bola,poe,lim){let jid=null,tl=0;const vigia=()=>{clearTimeout(tl);if(lim&&jid!==null)tl=setTimeout(solta,lim)};
 const vai=(x,y)=>{const m=joy.clientWidth*.37;let d=Math.hypot(x,y),k=d>m?m/d:1;bola.style.transform=`translate(calc(-50% + ${(x*k*.62).toFixed(1)}px),calc(-50% + ${(y*k*.62).toFixed(1)}px))`;const f=Math.min(1,d/m),g=f<.14?0:(f-.14)/.86;poe(d?x/d*g:0,d?y/d*g:0);if(g)acorda()};
 const mexe=e=>{const r=joy.getBoundingClientRect();vai(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
-const solta=()=>{jid=null;joy.classList.remove('on');vai(0,0)};
-joy.onpointerdown=e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(x){}joy.classList.add('on');mexe(e)};
-joy.onpointermove=e=>{if(e.pointerId===jid)mexe(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=e=>{if(e.pointerId===jid)solta()};joy.oncontextmenu=e=>e.preventDefault();return solta}
+const solta=()=>{jid=null;clearTimeout(tl);joy.classList.remove('on');vai(0,0)};
+joy.onpointerdown=e=>{e.preventDefault();jid=e.pointerId;vigia();try{joy.setPointerCapture(jid)}catch(x){}joy.classList.add('on');mexe(e)};
+joy.onpointermove=e=>{if(e.pointerId!==jid)return;if(e.pointerType==='mouse'&&!e.buttons)return solta();vigia();mexe(e)};joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=e=>{if(e.pointerId===jid)solta()};joy.oncontextmenu=e=>e.preventDefault();
+// o iPhone as vezes nao avisa que o dedo saiu: confere em todo toque da tela se ainda ha dedo neste joystick
+const fim=e=>{if(e.pointerId===jid)solta()};for(const t of['pointerup','pointercancel'])addEventListener(t,fim,true);
+const confere=e=>{if(jid!==null&&![...e.touches].some(t=>joy.contains(t.target)))solta()};for(const t of['touchstart','touchend','touchcancel'])addEventListener(t,confere,{capture:true,passive:true});
+return solta}
 // tela cheia de verdade, onde o navegador deixa (Android e computador)
 if(document.fullscreenEnabled&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches){const c=$('cheia');c.hidden=false;c.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'});p?.catch?.(()=>aviso('Este navegador não deixou'))};document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;c.setAttribute('aria-pressed',f);c.setAttribute('aria-label',f?'Sair da tela cheia':'Tela cheia');ajeita()})}
 // tela limpa: some tudo, ficam so os joysticks clarinhos e o olho para voltar
@@ -743,8 +747,8 @@ $('olho').onclick=()=>{const l=document.body.classList.toggle('limpa');$('olho')
 let usado=0;const usei=()=>{if(!usado)usado=setTimeout(()=>document.body.classList.add('usou'),2500)};
 const solta1=fazJoy($('joy'),$('bola'),(x,y)=>{TEC.jx=x;TEC.jy=y;if(x||y)usei()});
 // segundo joystick: so o olhar. Lados giram, para cima olha para cima, para baixo olha para baixo; a altura fica travada nos olhos
-const solta2=fazJoy($('joy2'),$('bola2'),(x,y)=>{TEC.gx=Math.abs(x)<Math.abs(y)*.25?0:x;TEC.ol=Math.abs(y)<Math.abs(x)*.5?0:-y});
-const joySolta=()=>{solta1();solta2()};
+const solta2=fazJoy($('joy2'),$('bola2'),(x,y)=>{TEC.gx=Math.abs(x)<Math.abs(y)*.25?0:x;TEC.ol=Math.abs(y)<Math.abs(x)*.5?0:-y},8000);
+const joySolta=()=>{solta1();solta2()};addEventListener('pagehide',joySolta);document.addEventListener('visibilitychange',()=>{if(document.hidden)joySolta()});
 let verCorte=false;
 const MAPK={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',KeyQ:'tl',KeyE:'tr',KeyR:'su',KeyF:'de',PageUp:'su',PageDown:'de'};
 addEventListener('keydown',e=>{const k=MAPK[e.code];if(!k||modo==='planta'||e.target.tagName==='INPUT')return;e.preventDefault();TEC[k]=1;acorda()});addEventListener('keyup',e=>{const k=MAPK[e.code];if(k)TEC[k]=0});addEventListener('blur',()=>{joySolta();for(const k in TEC)TEC[k]=0});
