@@ -64,7 +64,7 @@ async function trata(o, lk) {
   let a = AP[o.de]; const g = LG.find(x => x.s === lk.s); if (!g) return;
   // um contato não pode se passar por outro: cada aparelho só vale pelo segredo dele
   if (a && !(a.k || [a.l]).includes(lk.s)) { if (o.t !== 'oi' || !g.novo) return; a.k = [...(a.k || [a.l]), lk.s].slice(-6); a.l = lk.s }
-  if (o.t === 'oi') { const antes = online(a); if (!a) a = AP[o.de] = { novas: 0, l: lk.s }; if (g.novo) { delete g.novo; guarda.poe('ligs', LG); aviso(String(o.nome || 'Aparelho').slice(0, 24) + ' conectado') } a.nome = String(o.nome || 'Aparelho').slice(0, 24); a.tipo = o.tipo === 'cel' ? 'cel' : 'pc'; a.visto = Date.now(); if (!antes || o.r) guarda.poe('aparelhos', AP); if (!antes || o.r) { if (o.r) oi(false, lk); for (const m of MS[o.de] || []) if (m.eu && !m.ok && !m.av) manda('msg', o.de, { id: m.id, x: m.x, em: m.em }) } if (!aberto && innerWidth > 720) abre(o.de); lista(); return }
+  if (o.t === 'oi') { const antes = online(a); if (!a) a = AP[o.de] = { novas: 0, l: lk.s }; if (g.novo) { delete g.novo; guarda.poe('ligs', LG); aviso(String(o.nome || 'Aparelho').slice(0, 24) + ' conectado'); if (Date.now() - irPara < 15000 && !lig) { irPara = 0; setTimeout(() => AP[o.de] && abre(o.de), 0) } } a.nome = String(o.nome || 'Aparelho').slice(0, 24); a.tipo = o.tipo === 'cel' ? 'cel' : 'pc'; a.visto = Date.now(); if (!antes || o.r) guarda.poe('aparelhos', AP); if (!antes || o.r) { if (o.r) oi(false, lk); for (const m of MS[o.de] || []) if (m.eu && !m.ok && !m.av) manda('msg', o.de, { id: m.id, x: m.x, em: m.em }) } if (!aberto && innerWidth > 720) abre(o.de); lista(); return }
   if (!a) return; if (o.t !== 'tchau') a.visto = Date.now();
   if (o.t === 'tchau') { a.visto = 0; lista(); setTimeout(() => oi(true, lk), 800); return } // pode haver outra janela aberta lá: pergunta de novo
   if (o.t === 'msg') { manda('ok', o.de, { m: o.id }); if ((MS[o.de] || []).some(m => m.id === o.id)) return; anota(o.de, { id: o.id, x: String(o.x).slice(0, 2000), em: Number(o.em) || Date.now() }); if (aberto !== o.de || document.hidden) { a.novas = (a.novas || 0) + 1; notifica(a.nome, String(o.x).slice(0, 120)); bip() } lista(); return }
@@ -196,42 +196,38 @@ $('tela1').onclick = () => { if (oferta) { oferta.prompt(); oferta = null; $('te
 $('lvoz').onclick = () => telefona(false, aberto); $('lvid').onclick = () => telefona(true, aberto);
 
 // ---------- conectar aparelhos pelo mesmo código ----------
-// Um campo só: quem coloca o mesmo código se encontra. Se os dois tocaram em Conectar agora há pouco,
-// a conexão é direta; se só um tocou, o outro precisa deixar. O segredo do contato vai trancado
-// com uma chave feita na hora entre os dois (ECDH), nunca aberto no servidor.
+// Um campo só: todo aparelho aberto com o mesmo código entra direto na lista, sem confirmação
+// (pedido do dono). O segredo do contato vai trancado com uma chave feita na hora entre os dois (ECDH).
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const par = () => crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
 const junta = async (meu, dele) => crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', un64(dele), { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, meu, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-let num = null, pedido = null, busca = null; const respondidos = new Set();
+let num = null, busca = null; const TIR = new Set(guarda.le('tirados', [])); const respondidos = new Set();
 // letras e números, sem diferença de maiúscula, acento ou espaço
 const arruma = t => String(t || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
 const ruim = c => c.length < 6 ? 'O código precisa ter pelo menos 6 letras ou números.' : /^(.)\1+$/.test(c) || '01234567890123456789'.includes(c) || '9876543210'.includes(c) ? 'Esse código é fácil de adivinhar. Misture letras e números.' : '';
 async function poeCodigo(novo) { let v = novo || guarda.le('numero'); if (!v || ruim(v)) v = sorte(8); guarda.poe('numero', v); $('meucod').value = v; if (num?.v === v) return; const d = await deriva(v, 'ramal-numero'), velho = num; num = { v, ...d }; for (const f of fios) { if (velho) f.larga(velho.canal); f.assina(d.canal) } }
 const diz = async (q, o) => { const d = await fecha(q.chave, { ...o, de: EU }); for (const f of fios) f.manda(d, q.canal) };
 const st = (t, erro) => { $('mst').textContent = t; $('mst').className = erro ? 'erro' : '' };
-const fechaPedido = () => { pedido = null; $('pedido').hidden = true; tiraAviso() };
 function paraBusca() { if (busca) clearInterval(busca.iv); busca = null; $('salva').disabled = false }
 async function chegouNumero(d, onde) {
   if (!num || onde !== num.canal) return; const q = num, o = await abreCx(q.chave, d); if (o.de === EU || typeof o.de !== 'string') return;
   if (o.para) { const b = busca; if (!b || o.para !== b.n) return;
-    if (o.k === 'viu') { b.viu = true; st('Achei. Agora toque em "Deixar" no outro aparelho.') }
-    else if (o.k === 'ja') { paraBusca(); st('Esses aparelhos já estão conectados.') }
-    else if (o.k === 'nao') { paraBusca(); st('O outro aparelho não deixou.', true) }
-    else if (o.k === 'da') { const c = (await abreCx(await junta(b.kp.privateKey, o.pub), un64(o.c))).codigo; if (!vale(c)) return; paraBusca(); if (pedido?.de === o.de) fechaPedido(); st('Conectado.'); await novaLig(c) }
+    if (o.k === 'ja') { feito(b); st('Conectado.'); if (AP[o.de]) abre(o.de) }
+    else if (o.k === 'da' && !b.veio.has(o.de)) { b.veio.add(o.de); const c = (await abreCx(await junta(b.kp.privateKey, o.pub), un64(o.c))).codigo; if (!vale(c)) return; feito(b); st('Conectado.'); irPara = Date.now(); await novaLig(c) }
     return }
-  if (o.k !== 'pede' || typeof o.n !== 'string' || respondidos.has(o.n)) return;
+  // quem foi tirado da lista não volta sozinho com o código antigo
+  if (o.k !== 'pede' || typeof o.n !== 'string' || respondidos.has(o.n) || TIR.has(o.de)) return;
   if (online(AP[o.de])) return diz(q, { k: 'ja', para: o.n });
-  if (busca) { if (EU < o.de) await aceita(o, q); return } // os dois tocaram em Conectar: só um deles responde
-  diz(q, { k: 'viu', para: o.n }); if (pedido) { if (pedido.de === o.de) pedido = { ...o, q }; return } pedido = { ...o, q }; $('pnome').textContent = String(o.nome || 'Um aparelho').slice(0, 24) + ' quer se conectar a este aparelho'; $('pedido').hidden = false; bip(); notifica('Eliano e Janaína', $('pnome').textContent)
+  if (busca && !busca.feito && EU > o.de) return; // os dois procurando ao mesmo tempo: só um responde
+  respondidos.add(o.n); const s = sorte(12), kp = await par(), k = await junta(kp.privateKey, o.pub); await diz(q, { k: 'da', para: o.n, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey)), c: b64(await fecha(k, { codigo: s })) }); if (busca) { irPara = Date.now(); feito(busca) } st('Conectado.'); bip(); await novaLig(s)
 }
-async function aceita(p, q) { respondidos.add(p.n); paraBusca(); const s = sorte(12), kp = await par(), k = await junta(kp.privateKey, p.pub); await diz(q, { k: 'da', para: p.n, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey)), c: b64(await fecha(k, { codigo: s })) }); st('Conectado.'); await novaLig(s) }
-$('sim').onclick = async () => { const p = pedido; if (!p) return; fechaPedido(); await aceita(p, p.q) };
-$('nao').onclick = () => { const p = pedido; if (!p) return; fechaPedido(); respondidos.add(p.n); diz(p.q, { k: 'nao', para: p.n }) };
+// achou alguém: para de chamar, mas espera um pouco por outros aparelhos com o mesmo código
+let irPara = 0; const feito = b => { if (b.feito) return; b.feito = true; clearInterval(b.iv); $('salva').disabled = false; setTimeout(() => { if (busca === b) busca = null }, 8000) };
 $('meucod').oninput = () => { paraBusca(); st('') };
 $('fcod').onsubmit = async e => {
-  e.preventDefault(); acorda(); const v = arruma($('meucod').value), m = ruim(v); if (m) return st(m, true); paraBusca(); $('salva').disabled = true; $('meucod').blur(); st('Procurando'); await poeCodigo(v);
-  const kp = await par(), b = busca = { kp, n: sorte(14), ini: Date.now() }, pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey)), q = num;
-  const f = () => { if (busca !== b) return; const t = Date.now() - b.ini; if (t > 300000) { paraBusca(); return st('Ninguém respondeu com esse código. Toque em Conectar de novo quando o outro estiver aberto.', true) } if (!b.viu && t > 4000) st('Código salvo. Agora coloque o mesmo código no outro aparelho e toque em Conectar lá também.'); diz(q, { k: 'pede', n: b.n, pub, nome, tipo }) }; setTimeout(f, 400); b.iv = setInterval(f, 2500)
+  e.preventDefault(); acorda(); const v = arruma($('meucod').value), m = ruim(v); if (m) return st(m, true); paraBusca(); $('salva').disabled = true; $('meucod').blur(); st('Procurando'); TIR.clear(); guarda.poe('tirados', []); await poeCodigo(v);
+  const kp = await par(), b = busca = { kp, n: sorte(14), ini: Date.now(), veio: new Set() }, pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey)), q = num;
+  const f = () => { if (busca !== b || b.feito) return; const t = Date.now() - b.ini; if (t > 300000) { paraBusca(); return st('Ninguém respondeu com esse código. Toque em Conectar de novo quando o outro estiver aberto.', true) } if (t > 4000) st('Código salvo. Agora coloque este mesmo código no outro aparelho e toque em Conectar lá.'); diz(q, { k: 'pede', n: b.n, pub, nome, tipo }) }; setTimeout(f, 400); b.iv = setInterval(f, 2500)
 };
 
 // ---------- entrada ----------
@@ -247,7 +243,7 @@ $('comeca').onsubmit = e => { e.preventDefault(); nome = $('nome').value.trim() 
 $('copia').onclick = async () => { const u = location.href.split('#')[0] + '#' + num.v; try { await navigator.clipboard.writeText(u); aviso('Convite copiado. Cole no WhatsApp da pessoa.') } catch (e) { aviso('Não consegui copiar. Passe o código.') } };
 // ações que não voltam pedem um segundo toque
 const duas = (b, t, f) => { const ini = b.textContent; let em = 0; b.onclick = () => { if (Date.now() - em > 4000) { em = Date.now(); b.textContent = t; setTimeout(() => b.textContent = ini, 4000) } else { em = 0; b.textContent = ini; f() } } };
-duas($('remove'), 'Tirar mesmo?', async () => { const tds = AP[aberto].k || [AP[aberto].l]; await manda('tchau', aberto); for (const id in AP) if (tds.includes(AP[id].l)) { delete AP[id]; delete MS[id] } for (const [c, l] of porCanal) if (tds.includes(l.s)) { porCanal.delete(c); for (const f of fios) f.larga(c) } LG.splice(0, LG.length, ...LG.filter(l => !tds.includes(l.s))); guarda.poe('ligs', LG); guarda.tira('codigo'); guarda.poe('aparelhos', AP); guarda.poe('mensagens', MS); fechaConversa(); aviso('Tirado da lista') });
+duas($('remove'), 'Tirar mesmo?', async () => { const tds = AP[aberto].k || [AP[aberto].l]; await manda('tchau', aberto); for (const id in AP) if (tds.includes(AP[id].l)) TIR.add(id); guarda.poe('tirados', [...TIR].slice(-100)); for (const id in AP) if (tds.includes(AP[id].l)) { delete AP[id]; delete MS[id] } for (const [c, l] of porCanal) if (tds.includes(l.s)) { porCanal.delete(c); for (const f of fios) f.larga(c) } LG.splice(0, LG.length, ...LG.filter(l => !tds.includes(l.s))); guarda.poe('ligs', LG); guarda.tira('codigo'); guarda.poe('aparelhos', AP); guarda.poe('mensagens', MS); fechaConversa(); aviso('Tirado da lista') });
 addEventListener('pagehide', () => { if (lig) acaba('', true); if (pronto) manda('tchau', null) }); addEventListener('pageshow', e => { if (e.persisted && pronto) oi(true) });
 // ao voltar para a tela, o iPhone costuma deixar a conexão morta com cara de viva: abre de novo
 let sumiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { sumiu = Date.now(); return } if (!pronto) return; if (!lig) for (const f of fios) if (!f.ok || movel && Date.now() - sumiu > 5000) f.reabre(); oi(true) });
