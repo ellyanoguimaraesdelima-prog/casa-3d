@@ -1,4 +1,4 @@
-// Ramal: ligação de voz, vídeo e mensagem entre aparelhos que usam o mesmo código.
+// Eliano e Janaína (pasta ramal): ligação de voz, vídeo e mensagem entre aparelhos que usam o mesmo código.
 // A voz e o vídeo vão direto de um aparelho ao outro (WebRTC). Os servidores públicos
 // abaixo só entregam os avisos ("está tocando") e as mensagens, sempre criptografados com o código.
 {
@@ -14,7 +14,9 @@ let avT; const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = fa
 const movel = /iPhone|iPad|Android/i.test(navigator.userAgent), tipo = movel ? 'cel' : 'pc';
 const EU = guarda.le('id') || sorte(12); guarda.poe('id', EU);
 $('lvoz').innerHTML = svg('tel'); $('lvid').innerHTML = svg('cam');
-let nome = guarda.le('nome', movel ? 'Celular' : 'Computador'), codigo = guarda.le('codigo'), chave, canal; $('nome').value = nome;
+let nome = guarda.le('nome', movel ? 'Celular' : 'Computador'), pronto = false; $('nome').value = nome;
+// cada contato tem um segredo só dele: quem entra por um não enxerga os outros
+const LG = guarda.le('ligs') || (guarda.le('codigo') ? [{ s: guarda.le('codigo') }] : []), porCanal = new Map();
 
 // ---------- cliente MQTT mínimo ----------
 class Fio {
@@ -44,26 +46,30 @@ async function deriva(c, sal) {
 }
 const fecha = async (k, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(o)))), d = new Uint8Array(12 + c.length); d.set(iv); d.set(c, 12); return d };
 const abreCx = async (k, d) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12))));
-async function manda(t, para, m = {}) { const c = canal, d = await fecha(chave, { ...m, t, para, de: EU, id: m.id || sorte(16), ts: Date.now() }); for (const f of fios) f.manda(d, c) }
-function chegou(d, onde) { caixa = caixa.then(async () => { if (onde !== canal) return chegouNumero(d, onde).catch(() => { }); let o; try { o = await abreCx(chave, d) } catch (e) { return }
+async function manda(t, para, m = {}, so) { const o = { ...m, t, para, de: EU, id: m.id || sorte(16), ts: Date.now() }, v = [...porCanal.values()].filter(l => so ? l === so : !para || l.s === AP[para]?.l); for (const l of v) { const d = await fecha(l.chave, o); for (const f of fios) f.manda(d, l.canal) } }
+async function poeLig(s) { const l = { s, ...await deriva(s, 'ramal-v1') }; porCanal.set(l.canal, l); for (const f of fios) f.assina(l.canal); return l }
+async function novaLig(s) { LG.push({ s, novo: 1 }); guarda.poe('ligs', LG); const l = await poeLig(s); for (const t of [500, 2500]) setTimeout(() => oi(true, l), t) }
+function chegou(d, onde) { caixa = caixa.then(async () => { const lk = porCanal.get(onde); if (!lk) return chegouNumero(d, onde).catch(() => { }); let o; try { o = await abreCx(lk.chave, d) } catch (e) { return }
   const k = o.t + o.id; if (o.de === EU || typeof o.de !== 'string' || o.para && o.para !== EU || vistos.has(k)) return; vistos.add(k); if (vistos.size > 3000) vistos.delete(vistos.values().next().value);
-  if (o.t !== 'msg' && Math.abs(Date.now() - o.ts) > 600000) return; try { await trata(o) } catch (e) { console.warn('ramal', e) } }) }
+  if (o.t !== 'msg' && Math.abs(Date.now() - o.ts) > 600000) return; try { await trata(o, lk) } catch (e) { console.warn('ramal', e) } }) }
 
 // ---------- aparelhos e mensagens ----------
-const AP = guarda.le('aparelhos', {}), MS = guarda.le('mensagens', {}); for (const a of Object.values(AP)) a.visto = 0; let aberto = null;
+const AP = guarda.le('aparelhos', {}), MS = guarda.le('mensagens', {}); for (const a of Object.values(AP)) { a.visto = 0; a.l = a.l || LG[0]?.s } let aberto = null;
 const online = a => a && Date.now() - a.visto < 55000;
-const oi = r => manda('oi', null, { nome, tipo, r: r ? 1 : 0 });
+const oi = (r, so) => manda('oi', null, { nome, tipo, r: r ? 1 : 0 }, so);
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 function anota(q, m) { (MS[q] = MS[q] || []).push(m); if (MS[q].length > 300) MS[q].shift(); guarda.poe('mensagens', MS); if (q === aberto) conversa() }
-async function trata(o) {
-  let a = AP[o.de];
-  if (o.t === 'oi') { const antes = online(a); if (!a) a = AP[o.de] = { novas: 0 }; a.nome = String(o.nome || 'Aparelho').slice(0, 24); a.tipo = o.tipo === 'cel' ? 'cel' : 'pc'; a.visto = Date.now(); guarda.poe('aparelhos', AP); if (!antes || o.r) { if (o.r) oi(false); for (const m of MS[o.de] || []) if (m.eu && !m.ok && !m.av) manda('msg', o.de, { id: m.id, x: m.x, em: m.em }) } if (!aberto && innerWidth > 720) abre(o.de); lista(); return }
+async function trata(o, lk) {
+  let a = AP[o.de]; const g = LG.find(x => x.s === lk.s); if (!g) return;
+  // um contato não pode se passar por outro: cada aparelho só vale pelo segredo dele
+  if (a && a.l !== lk.s) { if (o.t !== 'oi' || !g.novo) return; a.l = lk.s }
+  if (o.t === 'oi') { const antes = online(a); if (!a) a = AP[o.de] = { novas: 0, l: lk.s }; if (g.novo) { delete g.novo; guarda.poe('ligs', LG); aviso(String(o.nome || 'Aparelho').slice(0, 24) + ' entrou na sua lista') } a.nome = String(o.nome || 'Aparelho').slice(0, 24); a.tipo = o.tipo === 'cel' ? 'cel' : 'pc'; a.visto = Date.now(); guarda.poe('aparelhos', AP); if (!antes || o.r) { if (o.r) oi(false, lk); for (const m of MS[o.de] || []) if (m.eu && !m.ok && !m.av) manda('msg', o.de, { id: m.id, x: m.x, em: m.em }) } if (!aberto && innerWidth > 720) abre(o.de); lista(); return }
   if (!a) return; if (o.t !== 'tchau') a.visto = Date.now();
   if (o.t === 'tchau') { a.visto = 0; lista(); return }
   if (o.t === 'msg') { manda('ok', o.de, { m: o.id }); if ((MS[o.de] || []).some(m => m.id === o.id)) return; anota(o.de, { id: o.id, x: String(o.x).slice(0, 2000), em: Number(o.em) || Date.now() }); if (aberto !== o.de || document.hidden) { a.novas = (a.novas || 0) + 1; notifica(a.nome, String(o.x).slice(0, 120)); bip() } lista(); return }
   if (o.t === 'ok') { const m = (MS[o.de] || []).find(m => m.id === o.m); if (m) { m.ok = 1; guarda.poe('mensagens', MS); if (aberto === o.de) conversa() } return }
   // ligação
-  if (o.t === 'liga') { if (lig) return manda('ocupado', o.de, { c: o.c }); lig = { c: o.c, q: o.de, video: !!o.video, sdp: o.sdp, est: 'chega', gelo: [], cam: false }; lig.tm = setTimeout(() => acaba('Ligação perdida', false), 45000); toque(true); notifica(a.nome, o.video ? 'Chamada de vídeo' : 'Está ligando para você'); tela(); return }
+  if (o.t === 'liga') { if (lig) return manda('ocupado', o.de, { c: o.c }); lig = { c: o.c, q: o.de, video: !!o.video, sdp: o.sdp, est: 'chega', gelo: [], cam: false }; lig.tm = setTimeout(() => acaba('Ligação perdida', false), 45000); toque(true); notifica(a.nome, o.video ? 'Chamada de vídeo. Clique para atender.' : 'Está ligando. Clique para atender.', true); tela(); return }
   if (!lig || o.c !== lig.c || o.de !== lig.q) return;
   if (o.t === 'atende') { clearTimeout(lig.tm); toque(false); lig.est = 'conecta'; tela(); await lig.pc.setRemoteDescription(o.sdp); await solta() }
   else if (o.t === 'gelo') { lig.gelo.push(o.g); await solta() }
@@ -71,26 +77,30 @@ async function trata(o) {
   else if (o.t === 'recusa') acaba('Não quis atender', false); else if (o.t === 'ocupado') acaba('Está em outra ligação', false);
   else if (o.t === 'desliga') acaba(lig.est === 'chega' ? 'Ligação perdida' : 'Ligação encerrada', false)
 }
-function lista() { $('lado').classList.toggle('so', !Object.keys(AP).length); const l = $('lista'), v = Object.entries(AP).sort((a, b) => online(b[1]) - online(a[1])); l.replaceChildren(...v.map(([id, a]) => { const b = document.createElement('button'), on = online(a); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', id === aberto); b.innerHTML = `<span class="cara">${svg(a.tipo === 'cel' ? 'cel' : 'pc')}</span><span><b></b><small></small></span>`; b.querySelector('b').textContent = a.nome; b.querySelector('small').textContent = on ? 'Disponível' : 'Ramal fechado'; if (a.novas) { const e = document.createElement('em'); e.textContent = a.novas; b.append(e) } b.onclick = () => abre(id); return b })); if (!v.length) { const p = document.createElement('p'); p.textContent = 'Nenhum aparelho ainda. Junte o outro pelo número.'; l.append(p) }
-  if (aberto) { const a = AP[aberto]; $('cn').textContent = a.nome; $('cs').textContent = online(a) ? 'Disponível' : 'Ramal fechado nesse aparelho' } }
+let jaLista = '';
+function lista() { $('lado').classList.toggle('so', !Object.keys(AP).length); if (aberto) { const a = AP[aberto]; $('cn').textContent = a.nome; $('cs').textContent = online(a) ? 'Disponível' : 'Aplicativo fechado nesse aparelho' } const j = JSON.stringify([aberto, Object.entries(AP).map(([i, a]) => [i, a.nome, a.tipo, a.novas, online(a)])]); if (j === jaLista) return; jaLista = j; const l = $('lista'), v = Object.entries(AP).sort((a, b) => online(b[1]) - online(a[1])); l.replaceChildren(...v.map(([id, a]) => { const b = document.createElement('button'), on = online(a); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', id === aberto); b.innerHTML = `<span class="cara">${svg(a.tipo === 'cel' ? 'cel' : 'pc')}</span><span><b></b><small></small></span>`; b.querySelector('b').textContent = a.nome; b.querySelector('small').textContent = on ? 'Disponível' : 'Aplicativo fechado'; if (a.novas) { const e = document.createElement('em'); e.textContent = a.novas; b.append(e) } b.onclick = () => abre(id); return b })); if (!v.length) { const p = document.createElement('p'); p.textContent = 'Nenhum aparelho ainda. Junte o primeiro pelo código.'; l.append(p) } }
 function abre(id) { aberto = id; AP[id].novas = 0; guarda.poe('aparelhos', AP); $('casa').classList.add('aberta'); $('vazio').hidden = true; $('msgs').hidden = $('envia').hidden = false; document.querySelector('#conversa header').hidden = false; lista(); conversa() }
 function conversa() { const c = $('msgs'); c.replaceChildren(...(MS[aberto] || []).map(m => { const d = document.createElement('div'); d.className = m.av ? 'av' : m.eu ? 'eu' : ''; d.textContent = m.x; const s = document.createElement('small'); s.textContent = hora(m.em) + (m.eu && !m.av ? m.ok ? ', entregue' : ', esperando' : ''); d.append(s); return d })); c.scrollTop = c.scrollHeight }
-$('volta').onclick = () => { aberto = null; $('casa').classList.remove('aberta'); lista() };
+const fechaConversa = () => { aberto = null; $('casa').classList.remove('aberta'); $('vazio').hidden = false; $('msgs').hidden = $('envia').hidden = true; document.querySelector('#conversa header').hidden = true; lista() };
+$('volta').onclick = fechaConversa;
 $('envia').onsubmit = e => { e.preventDefault(); const x = $('txt').value.trim(); if (!x) return; $('txt').value = ''; const m = { id: sorte(16), x, em: Date.now(), eu: 1 }; anota(aberto, m); manda('msg', aberto, { id: m.id, x, em: m.em }) };
 
 // ---------- toque ----------
 let som, tk; const acorda = () => { som = som || new (window.AudioContext || window.webkitAudioContext)(); return som.resume().catch(() => { }).then(verSom) }, verSom = () => $('som').hidden = !!som && som.state === 'running';
 const nota = (f, t, d, v = .16) => { const o = som.createOscillator(), g = som.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v, t + d - .04); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(som.destination); o.start(t); o.stop(t + d) };
 const bip = () => { if (som?.state === 'running') { nota(880, som.currentTime, .12); nota(1175, som.currentTime + .13, .16) } };
-const tit = document.title; function toque(on) { clearInterval(tk); document.title = tit; navigator.vibrate?.(0); if (!on) return; const chega = lig.est === 'chega', f = () => { if (chega) { document.title = document.title === tit ? 'Ligação chegando' : tit; navigator.vibrate?.([500, 200, 500]) } if (som?.state !== 'running') return; const t = som.currentTime; if (chega) for (let i = 0; i < 8; i++) nota(i % 2 ? 784 : 988, t + i * .14, .13, .24); else nota(425, t, 1, .08) }; f(); tk = setInterval(f, chega ? 2200 : 4000) }
-function notifica(t, x) { try { if (document.hidden && window.Notification?.permission === 'granted') { const n = new Notification(t, { body: x, tag: 'ramal', icon: 'icone-192.png' }); n.onclick = () => { focus(); n.close() } } } catch (e) { } }
-$('som').onclick = acorda; addEventListener('pointerdown', () => { if (!som || som.state !== 'running') acorda() });
+const tit = document.title; function toque(on) { clearInterval(tk); document.title = tit; navigator.vibrate?.(0); if (!on) return tiraAviso(); const chega = lig.est === 'chega', f = () => { if (chega) { document.title = document.title === tit ? 'Ligação chegando' : tit; navigator.vibrate?.([500, 200, 500]) } if (som?.state !== 'running') return; const t = som.currentTime; if (chega) for (let i = 0; i < 8; i++) nota(i % 2 ? 784 : 988, t + i * .14, .13, .24); else nota(425, t, 1, .08) }; f(); tk = setInterval(f, chega ? 2200 : 4000) }
+// aviso do sistema: aparece por cima das outras janelas quando o aplicativo está minimizado
+let reg = null;
+async function notifica(t, x, chamada) { try { if ((document.hidden || !document.hasFocus()) && window.Notification?.permission === 'granted') { const o = { body: x, tag: chamada ? 'chamada' : 'aviso', icon: 'icone-192.png', requireInteraction: !!chamada, renotify: true }; if (reg) await reg.showNotification(t, o); else { const n = new Notification(t, o); n.onclick = () => { focus(); n.close() } } if (chamada && lig?.est !== 'chega') tiraAviso() } } catch (e) { } }
+async function tiraAviso() { try { for (const n of await reg?.getNotifications({ tag: 'chamada' }) || []) n.close() } catch (e) { } }
+$('som').onclick = acorda; addEventListener('click', () => { if (!som || som.state !== 'running') acorda() });
 
 // ---------- ligação ----------
 let lig = null, frente = true;
 const midia = v => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: v ? camera() : false });
 const camera = () => ({ facingMode: frente ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } });
-async function abreMidia(v) { try { return await midia(v) } catch (e) { if (v) { try { const s = await midia(false); aviso('Sem câmera aqui. Vai só com a voz.'); return s } catch (_) { } } aviso(e.name === 'NotAllowedError' ? 'Libere o microfone para o Ramal nas permissões do navegador' : 'Não achei microfone neste aparelho'); return null } }
+async function abreMidia(v) { try { return await midia(v) } catch (e) { if (v) { try { const s = await midia(false); aviso('Sem câmera aqui. Vai só com a voz.'); return s } catch (_) { } } aviso(e.name === 'NotAllowedError' ? 'Libere o microfone para este site nas permissões do navegador' : 'Não achei microfone neste aparelho'); return null } }
 function liga2(l) {
   const pc = l.pc = new RTCPeerConnection({ iceServers: ICE }); l.dele = new MediaStream(); $('deles').srcObject = l.dele;
   pc.onicecandidate = e => { if (e.candidate) manda('gelo', l.q, { c: l.c, g: e.candidate.toJSON() }) };
@@ -101,7 +111,7 @@ function liga2(l) {
 }
 async function solta() { const l = lig; if (!l?.pc?.remoteDescription) return; while (l.gelo.length) await l.pc.addIceCandidate(l.gelo.shift()).catch(() => { }) }
 async function telefona(video) {
-  if (lig) return; const q = aberto; if (!online(AP[q])) return aviso('O Ramal está fechado em ' + AP[q].nome + '. Abra lá para poder tocar.'); acorda(); const l = lig = { c: sorte(12), q, video, est: 'chama', gelo: [], meu: 1 }; tela();
+  if (lig) return; const q = aberto; if (!online(AP[q])) return aviso('O aplicativo está fechado em ' + AP[q].nome + '. Abra lá para poder tocar.'); acorda(); const l = lig = { c: sorte(12), q, video, est: 'chama', gelo: [], meu: 1 }; tela();
   const s = await abreMidia(video); if (lig !== l) { s?.getTracks().forEach(t => t.stop()); return } if (!s) return acaba('', false); l.s = s; liga2(l); prende(l, true); await l.pc.setLocalDescription(await l.pc.createOffer()); if (lig !== l) return;
   await manda('liga', q, { c: l.c, video, sdp: l.pc.localDescription.toJSON() }); l.tm = setTimeout(() => acaba('Não atendeu', true), 42000); toque(true); tela()
 }
@@ -131,39 +141,46 @@ const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), un64 = t => Ui
 const par = () => crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
 const junta = async (meu, dele) => crypto.subtle.deriveKey({ name: 'ECDH', public: await crypto.subtle.importKey('raw', un64(dele), { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, meu, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 let num = null, pedido = null, busca = null; const respondidos = new Set();
-async function numeroNovo() { const v = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000), d = await deriva(v, 'ramal-numero'), velho = num; num = { v, ...d }; for (const f of fios) { if (velho) f.larga(velho.canal); f.assina(d.canal) } $('num').textContent = v.slice(0, 3) + ' ' + v.slice(3) }
+// o código quem escreve é a pessoa: letras e números, sem diferença de maiúscula, acento ou espaço
+const arruma = t => String(t || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
+const ruim = c => c.length < 6 ? 'Use pelo menos 6 letras ou números.' : /^(.)\1+$/.test(c) || '01234567890123456789'.includes(c) || '9876543210'.includes(c) ? 'Esse é fácil de adivinhar. Misture letras e números.' : '';
+async function poeCodigo(novo) { let v = novo || guarda.le('numero'); if (!v || ruim(v)) v = sorte(8); guarda.poe('numero', v); $('meucod').value = v; const d = await deriva(v, 'ramal-numero'), velho = num; num = { v, ...d }; for (const f of fios) { if (velho) f.larga(velho.canal); f.assina(d.canal) } }
+$('meucod').oninput = () => { $('mst').textContent = ''; $('salva').hidden = arruma($('meucod').value) === num?.v };
+$('fcod').onsubmit = async e => { e.preventDefault(); const v = arruma($('meucod').value), m = ruim(v); if (m) return $('mst').textContent = m; await poeCodigo(v); $('salva').hidden = true; $('mst').textContent = 'Código salvo. O antigo não funciona mais.'; $('meucod').blur() };
 async function chegouNumero(d, onde) {
-  if (busca && onde === busca.canal) { const o = await abreCx(busca.chave, d); if (o.para !== busca.n) return; const b = busca; if (o.k === 'viu') { b.viu = true; return dizJuntar('Agora toque em "Deixar" no outro aparelho.') } paraBusca(); if (o.k !== 'da') return dizJuntar('O outro aparelho não deixou.'); const c = (await abreCx(await junta(b.kp.privateKey, o.pub), un64(o.c))).codigo; if (vale(c)) { $('digita').value = ''; dizJuntar(''); await entra(c); aviso('Pronto, aparelhos juntos') } return }
+  if (busca && onde === busca.canal) { const o = await abreCx(busca.chave, d); if (o.para !== busca.n) return; const b = busca; if (o.k === 'viu') { b.viu = true; return dizJuntar('Agora toque em "Deixar" no outro aparelho.') } paraBusca(); if (o.k !== 'da') return dizJuntar('O outro aparelho não deixou.'); const c = (await abreCx(await junta(b.kp.privateKey, o.pub), un64(o.c))).codigo; if (vale(c)) { $('digita').value = ''; dizJuntar(''); await novaLig(c) } return }
   if (!num || onde !== num.canal) return; const o = await abreCx(num.chave, d); if (o.k !== 'pede' || typeof o.n !== 'string' || respondidos.has(o.n)) return; diz(num, { k: 'viu', para: o.n });
-  if (pedido) return; pedido = { ...o, num }; $('pnome').textContent = String(o.nome || 'Um aparelho').slice(0, 24) + ' quer se juntar a este aparelho'; $('pedido').hidden = false; bip(); notifica('Ramal', $('pnome').textContent)
+  if (pedido) return; pedido = { ...o, num }; $('pnome').textContent = String(o.nome || 'Um aparelho').slice(0, 24) + ' quer entrar na sua lista'; $('pedido').hidden = false; bip(); notifica('Eliano e Janaína', $('pnome').textContent)
 }
 const diz = async (q, o) => { const d = await fecha(q.chave, o); for (const f of fios) f.manda(d, q.canal) };
-async function responde(sim) { const p = pedido; if (!p) return; pedido = null; respondidos.add(p.n); $('pedido').hidden = true; if (!sim) return diz(p.num, { k: 'nao', para: p.n }); const kp = await par(), k = await junta(kp.privateKey, p.pub); await diz(p.num, { k: 'da', para: p.n, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey)), c: b64(await fecha(k, { codigo })) }); aviso('Pronto, aparelhos juntos'); setTimeout(numeroNovo, 1500) }
+async function responde(sim) { const p = pedido, s = sorte(12); if (!p) return; pedido = null; respondidos.add(p.n); $('pedido').hidden = true; if (!sim) return diz(p.num, { k: 'nao', para: p.n }); const kp = await par(), k = await junta(kp.privateKey, p.pub); await diz(p.num, { k: 'da', para: p.n, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey)), c: b64(await fecha(k, { codigo: s })) }); await novaLig(s) }
 $('sim').onclick = () => responde(true); $('nao').onclick = () => responde(false);
 const dizJuntar = t => $('jst').textContent = t;
 function paraBusca() { if (!busca) return; clearInterval(busca.iv); for (const f of fios) f.larga(busca.canal); busca = null; $('juntar').disabled = false }
-$('digita').oninput = () => { const v = $('digita').value.replace(/\D/g, '').slice(0, 6); $('digita').value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; dizJuntar('') };
+$('digita').oninput = () => dizJuntar('');
 $('fjunta').onsubmit = async e => {
-  e.preventDefault(); acorda(); const v = $('digita').value.replace(/\D/g, ''); if (v.length !== 6) return dizJuntar('O número tem 6 dígitos.'); if (num && v === num.v) return dizJuntar('Esse é o número deste aparelho. Digite o que aparece no outro.'); if (lig) return dizJuntar('Desligue a ligação primeiro.');
+  e.preventDefault(); acorda(); const v = arruma($('digita').value); if (v.length < 6) return dizJuntar('O código tem pelo menos 6 letras ou números.'); if (num && v === num.v) return dizJuntar('Esse é o seu próprio código. Digite o do outro.'); if (lig) return dizJuntar('Desligue a ligação primeiro.');
   paraBusca(); $('juntar').disabled = true; dizJuntar('Procurando o outro aparelho'); const d = await deriva(v, 'ramal-numero'), kp = await par(), b = busca = { ...d, kp, n: sorte(14), ini: Date.now() }, pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey)); for (const f of fios) f.assina(d.canal);
-  const f = () => { if (busca !== b) return; const t = Date.now() - b.ini; if (t > 90000 || !b.viu && t > 20000) { paraBusca(); return dizJuntar(b.viu ? 'O outro aparelho não respondeu. Tente de novo.' : 'Não achei esse número. Confira se o Ramal está aberto no outro e se o número é o que aparece agora.') } diz(b, { k: 'pede', n: b.n, pub, nome, tipo }) }; setTimeout(f, 400); b.iv = setInterval(f, 2500)
+  const f = () => { if (busca !== b) return; const t = Date.now() - b.ini; if (t > 90000 || !b.viu && t > 20000) { paraBusca(); return dizJuntar(b.viu ? 'O outro aparelho não respondeu. Tente de novo.' : 'Não achei esse código. Confira se está certo e se o aplicativo está aberto no outro aparelho.') } diz(b, { k: 'pede', n: b.n, pub, nome, tipo }) }; setTimeout(f, 400); b.iv = setInterval(f, 2500)
 };
 
 // ---------- entrada ----------
-const limpa = c => c.toUpperCase().replace(/[^A-Z0-9]/g, ''), vale = c => typeof c === 'string' && c.length === 12 && [...c].every(x => ALF.includes(x)); let batida;
-async function esquece() { if (chave) await manda('tchau', null); for (const k of ['aparelhos', 'mensagens']) guarda.tira(k); for (const o of [AP, MS]) for (const k in o) delete o[k]; aberto = null; $('casa').classList.remove('aberta'); $('vazio').hidden = false; $('msgs').hidden = $('envia').hidden = true; document.querySelector('#conversa header').hidden = true }
-async function entra(c) {
-  if (codigo && codigo !== c) await esquece(); paraBusca(); for (const f of fios) f.para(); fios = []; clearInterval(batida);
-  codigo = c; guarda.poe('codigo', c); $('inicio').hidden = true; $('casa').hidden = false; $('meunome').textContent = nome; lista(); verSom(); ({ chave, canal } = await deriva(c, 'ramal-v1'));
-  const mudou = () => { const on = fios.some(f => f.ok); $('rede').className = on ? 'on' : ''; $('rede').textContent = on ? 'Pronto' : 'Conectando'; if (on) oi(true) }; fios = SERV.map(u => new Fio(u, [canal], chegou, mudou)); batida = setInterval(() => { oi(false); lista() }, 20000); await numeroNovo()
+const vale = c => typeof c === 'string' && c.length === 12 && [...c].every(x => ALF.includes(x)); let batida;
+async function entra() {
+  $('inicio').hidden = true; $('casa').hidden = false; $('meunome').textContent = nome; lista(); verSom(); await Promise.all(LG.map(l => poeLig(l.s))); guarda.poe('ligs', LG); guarda.poe('aparelhos', AP); pronto = true;
+  const mudou = () => { const on = fios.some(f => f.ok); $('rede').className = on ? 'on' : ''; $('rede').textContent = on ? 'Pronto' : 'Conectando'; if (on) oi(true) }; fios = SERV.map(u => new Fio(u, porCanal.keys(), chegou, mudou)); batida = setInterval(() => { oi(false); lista() }, 20000); await poeCodigo();
+  if (convite) { $('digita').value = convite; $('fjunta').requestSubmit() }
 }
-setInterval(() => { if (num && !pedido) numeroNovo() }, 900000);
-$('comeca').onsubmit = e => { e.preventDefault(); nome = $('nome').value.trim() || nome; guarda.poe('nome', nome); acorda(); try { window.Notification?.requestPermission?.() } catch (e) { } entra(vale(h) ? h : sorte(12)) };
-$('copia').onclick = async () => { const u = location.href.split('#')[0] + '#' + codigo; try { await navigator.clipboard.writeText(u); aviso('Link copiado. Mande só para os seus aparelhos.') } catch (e) { aviso('Não consegui copiar. Use o número.') } };
-let certo = 0; $('sair').onclick = async () => { if (Date.now() - certo > 4000) { certo = Date.now(); $('sair').textContent = 'Toque de novo para separar'; setTimeout(() => $('sair').textContent = 'Separar este aparelho', 4000); return } certo = 0; $('sair').textContent = 'Separar este aparelho'; await entra(sorte(12)); aviso('Este aparelho ficou sozinho') };
-addEventListener('pagehide', () => { if (lig) acaba('', true); if (chave) manda('tchau', null) }); addEventListener('pageshow', e => { if (e.persisted && chave) oi(true) });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && chave) { for (const f of fios) if (!f.ok && f.w?.readyState !== 0) { f.esp = 1500; clearTimeout(f.tm); f.abre() } oi(true) } });
-const h = limpa(location.hash); if (location.hash) history.replaceState(null, '', location.pathname);
-if (codigo) entra(vale(h) ? h : codigo);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+$('comeca').onsubmit = e => { e.preventDefault(); nome = $('nome').value.trim() || nome; guarda.poe('nome', nome); acorda(); try { window.Notification?.requestPermission?.() } catch (e) { } guarda.poe('entrou', 1); entra() };
+$('copia').onclick = async () => { const u = location.href.split('#')[0] + '#' + num.v; try { await navigator.clipboard.writeText(u); aviso('Convite copiado. Cole no WhatsApp da pessoa.') } catch (e) { aviso('Não consegui copiar. Passe o código.') } };
+// ações que não voltam pedem um segundo toque
+const duas = (b, t, f) => { const ini = b.textContent; let em = 0; b.onclick = () => { if (Date.now() - em > 4000) { em = Date.now(); b.textContent = t; setTimeout(() => b.textContent = ini, 4000) } else { em = 0; b.textContent = ini; f() } } };
+duas($('remove'), 'Tirar mesmo?', async () => { const s = AP[aberto].l; await manda('tchau', aberto); for (const id in AP) if (AP[id].l === s) { delete AP[id]; delete MS[id] } for (const [c, l] of porCanal) if (l.s === s) { porCanal.delete(c); for (const f of fios) f.larga(c) } LG.splice(0, LG.length, ...LG.filter(l => l.s !== s)); guarda.poe('ligs', LG); guarda.tira('codigo'); guarda.poe('aparelhos', AP); guarda.poe('mensagens', MS); fechaConversa(); aviso('Tirado da lista') });
+addEventListener('pagehide', () => { if (lig) acaba('', true); if (pronto) manda('tchau', null) }); addEventListener('pageshow', e => { if (e.persisted && pronto) oi(true) });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pronto) { for (const f of fios) if (!f.ok && f.w?.readyState !== 0) { f.esp = 1500; clearTimeout(f.tm); f.abre() } oi(true) } });
+const convite = (location.hash.match(/^#([A-Z0-9]{6,20})$/) || [])[1]; if (location.hash) history.replaceState(null, '', location.pathname);
+if (LG.length || guarda.le('entrou')) entra();
+if ('serviceWorker' in navigator && isSecureContext) { navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.ready.then(x => reg = x) }
+// segurar uma trava evita que o navegador congele a página quando ela fica minimizada
+navigator.locks?.request('ramal-acordado-' + EU, { mode: 'shared' }, () => new Promise(() => { })).catch(() => { });
 }
