@@ -8,10 +8,11 @@ const CASAS = {
   router: { nome: 'Modelos abertos', dono: 'OpenRouter', link: 'https://openrouter.ai/settings/keys' }
 };
 const M = (casa, id, nome, x) => ({ casa, id, nome, k: casa + ':' + id, ...x });
-// do dia a dia: guarda o mais forte para o que é difícil
 const G38 = M('gemini', 'gemini-3.8-flash', 'Gemini 3.8 Flash', { ve: 1, pensa: 1 }), G36 = M('gemini', 'gemini-3.6-flash', 'Gemini 3.6 Flash', { ve: 1, pensa: 1 }), G35 = M('gemini', 'gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite', { ve: 1, pensa: 1 }), G31 = M('gemini', 'gemini-3.1-flash-lite', 'Gemini 3.1 Flash-Lite', { ve: 1 }), G25 = M('gemini', 'gemini-2.5-flash-lite', 'Gemini 2.5 Flash-Lite', { ve: 1, busca: 1 });
 const Q = M('groq', 'qwen/qwen3.8-27b', 'Qwen 3.8', { ve: 1, extra: { reasoning_format: 'hidden' } }), GPT = M('groq', 'openai/gpt-oss-120b', 'GPT-OSS 120B', { extra: { include_reasoning: false } }), GPTm = M('groq', 'openai/gpt-oss-20b', 'GPT-OSS 20B', { extra: { include_reasoning: false } });
-const DIA = [G36, G35, G38, GPT, Q, G31, G25, GPTm], FORTE = [G38, G36, GPT, Q, G35, G31, G25, GPTm];
+const G4 = M('gemini', 'gemini-4-hydrogen', 'Gemini 4 Hydrogen', { ve: 1 });
+// os Flash fortes têm poucas perguntas por dia; os Lite, mais fracos, ficam de reserva
+const DIA = [G38, G36, G4, GPT, Q, G35, G31, G25, GPTm], FORTE = DIA;
 let chaves = guarda.le('chaves', {}), pausas = guarda.le('pausas', {}), ultimo = '';
 const parado = m => { const p = Math.max(pausas[m.k]?.ate || 0, pausas[m.casa]?.ate || 0); return p > Date.now() ? p : 0; };
 const para = (k, ms, por) => { pausas[k] = { ate: Date.now() + ms, por }; for (const q in pausas) if (pausas[q].ate < Date.now()) delete pausas[q]; guarda.poe('pausas', pausas); };
@@ -29,7 +30,7 @@ async function* linhasSSE(r, sinal) { const L = r.body.getReader(), d = new Text
 function monta(m, P, o, forte, simples) {
   const h = { 'content-type': 'application/json' }, img = o.b64 || [];
   if (m.casa === 'gemini') { h['x-goog-api-key'] = chaves.gemini; const c = P.map((q, i) => ({ role: q.role === 'assistant' ? 'model' : 'user', parts: [...(i === o.alvo(P) ? img.map(x => ({ inlineData: { mimeType: x.t, data: x.d } })) : []), { text: q.content }] })), b = { contents: c };
-    if (m.pensa && !simples) b.generationConfig = { thinkingConfig: { thinkingLevel: forte ? 'high' : 'low' } }; if (o.webSearch && m.busca) b.tools = [{ google_search: {} }];
+    if (m.pensa && !simples) b.generationConfig = { thinkingConfig: { thinkingLevel: forte ? 'high' : /chamada de voz/.test(P[0].content) ? 'low' : 'medium' } }; if (o.webSearch && m.busca) b.tools = [{ google_search: {} }];
     return ['https://generativelanguage.googleapis.com/v1beta/models/' + m.id + ':streamGenerateContent?alt=sse', h, b]; }
   h.authorization = 'Bearer ' + chaves[m.casa]; const alvo = o.alvo(P), b = { model: m.id, stream: true, messages: P.map((q, i) => ({ role: q.role, content: i === alvo && img.length ? [{ type: 'text', text: q.content }, ...img.slice(0, 3).map(x => ({ type: 'image_url', image_url: { url: `data:${x.t};base64,${x.d}` } }))] : q.content })), ...(simples ? {} : m.extra) };
   return [m.casa === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions', h, b]; }
