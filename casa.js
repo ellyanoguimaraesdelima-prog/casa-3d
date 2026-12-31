@@ -60,16 +60,18 @@ const FS=H+.04,BK=M-T-.4,LT=Z0-T-.5; // miolo ate a altura do forro; a platiband
 est(XF+T,FX,FB,FS,ZE-T,F+T);est(XD+T,FX,FB,FS,Z0-T,ZE-T);est(M-T,FX,FB,FS,LT,Z0-T);est(BK,M-T,FB,FS,LT,B-T);
 est(FX-.1,FX,FS,FT,LT,F+T);est(BK,FX-.1,FS,FT,LT,LT+.1);est(BK,BK+.1,FS,FT,LT+.1,B-T);est(Rt+T,FX-.1,FS,FT,F+T-.1,F+T);
 
-// descida da fachada no lado do muro: mesma largura do muro, sai os mesmos 50 cm e vai do topo do muro ate topar na faixa preta
-const DM=F+T-.15;est(XF+T,FX,1.25,FB,DM,F+T);
+// descida da fachada no lado do muro: alvenaria emassada, uma peca so com o muro (mesma largura), sai 50 cm e sobe ate topar na faixa preta
+const DM=F+T-.15;est(XF+T,FX,-.05,FB,DM,F+T);
 
 // faixa do andar de cima: 30 cm para fora em tres lados; no lado do muro fica rente, para nao passar da divisa
 const F2=JT,FT2=JT+.9,MQ2=.3;
 est(L-T-MQ2,L-T,F2,FT2,B-T-MQ2,F+T);est(Rt+T,Rt+T+MQ2,F2,FT2,B-T-MQ2,F+T);est(L-T,Rt+T,F2,FT2,B-T-MQ2,B-T);est(L-T,Rt+T,TOP+.05,FT2,F+T-.1,F+T);
+// a mesma descida de alvenaria na faixa de cima, so do lado do muro: no fundo vai ate o chao, junto com o muro; na frente vai ate a fachada de baixo
+est(L-T-MQ2,L-T,-.05,F2,DM,F+T);est(Rt+T,Rt+T+MQ2,FT,F2,DM,F+T);est(Rt+T,Rt+T+MQ2,FS,FT,DM,F+T-.1);
 // fita de LED por baixo da fachada, encostada na parede: [x1,z1,x2,z2, lado de fora]
 // depois do lado: altura da fita e ate onde a luz desce
 const LEDS=[[XF+T,DM,XF+T,ZE-T,1,0,FB,-1],[XF+T,ZE-T,XD+T,ZE-T,0,-1,FB,-1],[XD+T,ZE-T,XD+T,Z0-T,1,0,FB,-1],[XD+T,Z0-T,M-T,Z0-T,0,-1,FB,-1],[M-T,Z0-T,M-T,B-T,-1,0,FB,-1],
-[L-T,B-T,L-T,F+T,-1,0,F2,-1],[L-T,B-T,M-T-.4,B-T,0,-1,F2,-1],[M-T-.4,B-T,Rt+T,B-T,0,-1,F2,H],[Rt+T,B-T,Rt+T,F+T,1,0,F2,H]];
+[L-T,B-T,L-T,DM,-1,0,F2,-1],[L-T,B-T,M-T-.4,B-T,0,-1,F2,-1],[M-T-.4,B-T,Rt+T,B-T,0,-1,F2,H],[Rt+T,B-T,Rt+T,DM,1,0,F2,H]];
 
 // ---------- escada: 1 m de largura, 14 espelhos, dois patamares de 1 x 1 m: 3 degraus, patamar, 4 degraus, patamar, 4 degraus ----------
 const LE=1,DEG=[];{const e=LJ/14,p=.27,x0=L+T,x1=M-T,z0=B+T,z1=F-T,xp=x0+LE,xq=x1-4*p,pm=(z1-z0-2*LE)/4,d=(a,b,c,f,k,g)=>DEG.push([a,k*e-.04,c,b,k*e,f,g]);
@@ -261,14 +263,11 @@ const VER=[['Sala, embaixo','3 de 80 × 40 cm',[.5,-1.4,0,-PI/2,-.12]],['Sala, e
 function externo(){const mu='#363535',cp='#2b2a2a',ci='#b5b0a6';
 const br2='#f3f1ec',dup=(x1,x2,y0,y1,z1,z2,o)=>{const p=[[x1,z1,x2,z2],[x1,z1,x2,z2]],i=o[1]==='x'?0:1,md=(p[0][i]+p[0][i+2])/2,d=o[0]==='+'?1:0;p[0][d?i:i+2]=md;p[1][d?i+2:i]=md;[br2,mu].forEach((c,k)=>caixa(mk(p[k][0],p[k][2],y0,y1,p[k][1],p[k][3]),c,5))};
 // o = lado de dentro do terreno
-const muro=(a,b,c,d,o)=>{dup(a,b,0,1.2,c,d,o);DUR.push(mk(a,b,0,1.2,c,d));caixa(mk(a-.03,b+.03,1.2,1.25,c-.03,d+.03),cp,5)};
+const muro=(a,b,c,d,o,s=.03,t=.03)=>{dup(a,b,0,1.2,c,d,o);DUR.push(mk(a,b,0,1.2,c,d));caixa(mk(a-s,b+t,1.2,1.25,c-.03,d+.03),cp,5)};
 muro(xm,xRua,cz1+.18,gz0-.18,'-x');for(const[a,b]of[[zDiv2,cz0],[cz1,cz1+.18]]){dup(xm-.03,xRua+.03,0,1.45,a,b,'-x');DUR.push(mk(xm-.03,xRua+.03,0,1.45,a,b));caixa(mk(xm-.06,xRua+.06,1.45,1.5,a-.03,b+.03),cp,5)}muro(xm,xRua,gz1+.18,zDiv,'-x');for(const z of[gz0-.09,gz1+.09]){dup(xm-.03,xRua+.03,0,1.45,z-.09,z+.09,'-x');DUR.push(mk(xm-.03,xRua+.03,0,1.45,z-.09,z+.09));caixa(mk(xm-.06,xRua+.06,1.45,1.5,z-.12,z+.12),cp,5)}
-muro(xFundo,xm,zDiv2,zDiv2+.15,'+z');muro(XF+T,xm,zDiv-.15,zDiv,'-z');muro(xFundo,L-T,zDiv-.15,zDiv,'-z');muro(xFundo,xFundo+.15,zDiv2+.15,zDiv-.15,'+x');
+muro(xFundo,xm,zDiv2,zDiv2+.15,'+z');muro(FX,xm,zDiv-.15,zDiv,'-z',0);muro(xFundo,L-T-MQ2,zDiv-.15,zDiv,'-z',.03,0);muro(xFundo,xFundo+.15,zDiv2+.15,zDiv-.15,'+x');
 for(const z of[zDiv2,zDiv])caixa(mk(xm,xRua+.002,0,1.2,z-.004,z+.004),mu,5);caixa(mk(xFundo-.004,xFundo+.002,0,1.2,zDiv2,zDiv),mu,5);
 caixa(mk(xm-.034,xRua+.034,0,1.45,zDiv2-.008,zDiv2+.02),mu,5);caixa(mk(xRua+.028,xRua+.034,0,1.45,zDiv2-.008,cz0),mu,5);
-// parede da casa no lado do muro: toda na cor do muro, do chao ate a faixa preta
-caixa(mk(L-T,Rt+T,-.05,TOP+.05,F+T,F+T+.006),mu,5);caixa(mk(Rt+T,XF+T,-.05,FS+.02,F+T,F+T+.006),mu,5);
-for(const x of[L-T,XF+T])caixa(mk(x-.03,x+.03,-.05,1.2,F+T-.01,F+T+.008),mu,5); // emendas com o muro
 // calçada, rua, caminho
 caixa(mk(xRua,xRua+1.6,-.05,.01,-60,60),ci,5);caixa(mk(xRua+1.6,xRua+1.75,-.1,.01,-60,60),'#d8d4ca',5);caixa(mk(xRua+1.75,xRua+8.5,-.12,-.09,-60,60),'#4a4a4c',5);caixa(mk(xRua+8.5,xRua+10.2,-.1,.01,-60,60),ci,5);
 const pe='#a89f91';for(let i=0;i<4;i++){const x=xm-.2-(i+1)*.62;caixa(mk(x,x+.5,-.05,.004,gz0+.02,gz1-.02),pe,5)}caixa(mk(EX[0],EX[1]+.1,-.05,.006,ZE-1.25,ZE-T),pe,5);
@@ -347,8 +346,9 @@ float D=distance(uEye,vP),det=1.-smoothstep(5.,16.,D);vec3 A=lin(vC),q=vP+vN*.2;
 if(vT==0){float u=abs(vN.x)>.5?vP.z:vP.x,y=vP.y;vec2 w=vec2(u,y);
 if(!(${DEN})){
 if(vP.y>${f(FT2-.02)}||(vN.y<.5&&vP.y>${f(F2-.002)}))A=chapa(w);
-else if(vP.x>${f(XF+T+.001)}&&vP.z>${f(DM-.05)}&&vP.y>1.2&&vP.y<2.96)A=chapa(w);
 else if((vN.y<.5||vP.y>${f(FT-.01)})&&vP.y>2.945&&vP.y<${f(FT+.005)}&&((vP.y>${f(H+.045)}&&(vP.x>${f(FX-.101)}||vP.z<${f(LT+.101)}||(vP.x<${f(BK+.101)}&&vP.x>${f(BK-.01)}&&vP.z<${f(B-.085)})||(vP.z>${f(F-.03)}&&vP.x>${f(Rt+.085)})))||vP.x>${f(XF+.085)}||vP.z<${f(Z0-.085)}||(vP.x<${f(M-.085)}&&vP.z<${f(B-.085)})||(vP.x>${f(XD+.085)}&&vP.z<${f(ZE-.085)})))A=chapa(w);
+else if(vP.z>${f(DM-.05)}&&((vP.x>${f(XF+T+.001)}&&y<${f(FB)})||(vP.x<${f(L-T-.001)}&&y<${f(F2)})||(vP.x>${f(Rt+T+.001)}&&vP.x<${f(Rt+T+MQ2+.02)}&&y>${f(FT-.1)}&&y<${f(F2)})||(vN.z>.5&&vP.z>${f(F+T-.003)}))){// lado do muro: alvenaria emassada, igual ao muro, que chega no tom da faixa la em cima
+vec2 g=vec2(vP.x+vP.z,y);float tp=vP.x>${f(Rt+T)}&&y<${f(H+.05)}?${f(FB)}:${f(F2)};A=mix(lin(vec3(.212,.208,.208))*(.82+.3*fb(g*3.))*(1.+(ns(g*45.)-.5)*.16*det),vec3(.026,.026,.027)*(.94+.12*ns(vP.xz*.7+y)),smoothstep(tp-.9,tp-.05,y))/mix(.78,1.,smoothstep(0.,.5,y));}
 else if(abs(vN.y)>.5)A=vec3(.27,.26,.24)*(.8+.3*fb(vP.xz*2.));
 else if(uOut==0){float r=floor(y/.3),uu=u/.6+mod(r,2.)*.5,k=h(vec2(floor(uu),r)),k2=h(vec2(floor(uu),r)+17.);vec2 e=vec2(fract(uu)*.6,fract(y/.3)*.3);float d=min(min(e.x,.6-e.x),min(e.y,.3-e.y));
 A=mix(vec3(.30,.245,.18),vec3(.47,.40,.30),k);A=mix(A,vec3(.29,.275,.25),k2*.5);A*=.72+.5*fb(w*vec2(7.,11.)+k*30.);A*=1.-.09*(ns(w*70.)-.5)*det*4.*.5;A=mix(A,vec3(.12,.11,.10),ln(d,.005,fw.x+.001)*.85);}
