@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Eliano e Janaína</title>
 <meta name="theme-color" content="#0c0c0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eliano e Janaína"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png?v=6"><link rel="icon" href="icone-192.png?v=6">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png?v=7"><link rel="icon" href="icone-192.png?v=7">
 <style>
 :root{--bg:#0c0c0d;--p1:#121214;--p2:#1e1e21;--fio:rgba(255,255,255,.12);--tx:#f6f4f1;--tx2:#b5b1ab;--vd:#35b36f;--vm:#d8432f;--ac:#e8a566}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -15,7 +15,7 @@ h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.03em}h2{margin:0;fo
 button{box-shadow:inset 0 0 0 1px var(--fio)}input{box-shadow:inset 0 0 0 1px var(--fio)}input:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--ac)}.pri{background:#0d0d0f;color:#fff;box-shadow:inset 0 0 0 1.5px var(--ac)}.ico,#lista button,#bots button,#volta{box-shadow:none}
 #inicio{min-height:100%;display:grid;align-content:center;justify-items:center;padding:24px}#inicio>div{width:min(100%,420px);display:grid;gap:14px}
 #inicio hr{width:100%;border:0;border-top:1px solid var(--p2);margin:8px 0}
-#comeca,#fjunta,#fcod{display:grid;gap:10px}
+#comeca,#fcod{display:grid;gap:10px}
 #casa{height:100%;display:grid;grid-template-columns:340px 1fr}
 #lado{background:var(--p1);border-right:1px solid var(--fio);padding:20px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 #lado header{display:flex;justify-content:space-between;align-items:center}#lado h1{font-size:23px;letter-spacing:-.02em}#rede{flex:none}
@@ -23,7 +23,7 @@ button{box-shadow:inset 0 0 0 1px var(--fio)}input{box-shadow:inset 0 0 0 1px va
 #lista{display:grid;gap:8px}#lista button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;background:none;font-weight:500}#lista button[aria-pressed=true]{background:var(--p2);box-shadow:inset 0 0 0 1px var(--fio)}
 #lista b{display:block}#lista small{color:var(--tx2);font-size:14px}#lista .on small{color:var(--vd)}#lista em{margin-left:auto;background:var(--ac);color:#1a1006;border-radius:12px;font:700 14px/24px inherit;min-width:24px;text-align:center;padding:0 7px}
 .cara{flex:none;width:46px;height:46px;border-radius:50%;background:#2b2b2f;display:grid;place-content:center}
-#par{margin-top:auto;background:var(--bg);box-shadow:inset 0 0 0 1px var(--fio);border-radius:18px;padding:16px;display:grid;gap:10px;font-size:15px}#conversa #remove{background:none;box-shadow:none;color:var(--tx2);font-size:15px;padding:0 8px}.cod{font-size:24px;font-weight:600;height:58px;text-align:center;letter-spacing:.06em;text-transform:uppercase}.cod::placeholder{text-transform:none;letter-spacing:0;font-weight:400}#meucod{color:var(--ac)}#jst:empty,#mst:empty{display:none}#mst,#jst{color:var(--tx)}summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--tx2)}details button{width:100%;margin-bottom:8px}.so #par{order:-1;margin-top:0}.so header{order:-2}.so #som{order:-1}button:disabled{opacity:.55}
+#par{margin-top:auto;background:var(--bg);box-shadow:inset 0 0 0 1px var(--fio);border-radius:18px;padding:16px;display:grid;gap:10px;font-size:15px}#conversa #remove{background:none;box-shadow:none;color:var(--tx2);font-size:15px;padding:0 8px}.cod{font-size:24px;font-weight:600;height:58px;text-align:center;letter-spacing:.06em;text-transform:uppercase}.cod::placeholder{text-transform:none;letter-spacing:0;font-weight:400}#meucod{color:var(--ac)}#mst:empty{display:none}#mst{color:var(--ac);font-size:16px}#mst.erro{color:#ff8a78}summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--tx2)}details button{width:100%;margin-bottom:8px}.so #par{order:-1;margin-top:0}.so header{order:-2}.so #som{order:-1}button:disabled{opacity:.55}
 #pedido{position:fixed;inset:0;z-index:7;background:#060607e0;display:grid;place-content:center;padding:24px}#pedido div{background:var(--p1);box-shadow:inset 0 0 0 1px var(--fio),0 20px 60px #000;border-radius:22px;padding:24px;display:grid;gap:14px;width:min(100%,380px)}#pedido button{min-height:56px}
 #conversa{display:grid;grid-template-rows:auto 1fr auto;min-height:0}#conversa>header{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--fio)}#conversa header div{margin-right:auto}
 .ico{width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-content:center}.vd{background:var(--vd);color:#06281a}.vm{background:var(--vm);color:#fff}
@@ -43,11 +43,12 @@ button{box-shadow:inset 0 0 0 1px var(--fio)}input{box-shadow:inset 0 0 0 1px va
 <main id="inicio"><div><h1>Eliano e Janaína</h1><p>Ligue de um aparelho seu para o outro pela internet, com voz, vídeo e mensagem.</p><form id="comeca"><label for="nome">Nome deste aparelho</label><input id="nome" maxlength="24" autocomplete="off"><button class="pri">Começar</button></form></div></main>
 <main id="casa" hidden><section id="lado"><header><h1>Eliano e Janaína</h1><span id="rede" role="status">Conectando</span></header>
 <button id="som" class="pri" hidden>Ativar o toque neste aparelho</button><div id="lista"></div>
-<div id="par"><h2>Meu código</h2><p>Escreva o que quiser e mude quando quiser. Aparelho: <b id="meunome"></b></p><form id="fcod"><input id="meucod" class="cod" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Meu código"><button id="salva" class="pri" hidden>Salvar código</button><p id="mst" role="status"></p></form>
-<button id="copia">Copiar convite</button><form id="fjunta"><label for="digita">Para juntar outro aparelho ou pessoa, digite o código de lá:</label><input id="digita" class="cod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código"><button id="juntar" class="pri">Juntar</button></form><p id="jst" role="status"></p></div></section>
+<div id="par"><h2>Código de conexão</h2><p>Coloque o mesmo código nos dois aparelhos e toque em Conectar nos dois. Você escolhe o código e troca quando quiser.</p>
+<form id="fcod"><input id="meucod" class="cod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de conexão"><button id="salva" class="pri">Conectar</button><p id="mst" role="status"></p></form>
+<button id="copia">Copiar convite</button><p>Este aparelho: <b id="meunome"></b></p></div></section>
 <section id="conversa"><header hidden><button id="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="cn"></h2><p id="cs"></p></div><button id="remove">Tirar</button><button class="ico vd" id="lvoz" aria-label="Ligar com voz"></button><button class="ico" id="lvid" aria-label="Ligar com vídeo"></button></header>
 <div id="msgs" hidden></div><form id="envia" hidden><input id="txt" maxlength="2000" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="pri">Enviar</button></form><div id="vazio"><h2>Escolha um aparelho para ligar</h2><p>Ele aparece na lista quando o aplicativo estiver aberto lá.</p></div></section></main>
 <div id="cham" hidden role="dialog" aria-label="Ligação"><audio id="voz" autoplay></audio><video id="deles" autoplay playsinline muted></video><video id="meu" autoplay playsinline muted hidden></video><div id="quem"><span class="cara"></span><b id="qn"></b><p id="qs" role="status"></p></div><div id="bots"></div></div>
 <div id="pedido" hidden role="alertdialog" aria-labelledby="pnome"><div><h2 id="pnome"></h2><p>Se você deixar, um vai poder ligar e mandar mensagem para o outro.</p><button class="pri" id="sim">Deixar</button><button id="nao">Não deixar</button></div></div>
 <div id="aviso" role="status" hidden></div>
-<script src="app.js?v=6"></script></body></html>
+<script src="app.js?v=7"></script></body></html>
