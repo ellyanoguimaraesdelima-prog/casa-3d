@@ -260,6 +260,9 @@ muro(xm,xRua,cz1+.18,gz0-.18,'-x');for(const[a,b]of[[zDiv2,cz0],[cz1,cz1+.18]]){
 muro(xFundo,xm,zDiv2,zDiv2+.15,'+z');muro(XF+T,xm,zDiv-.15,zDiv,'-z');muro(xFundo,L-T,zDiv-.15,zDiv,'-z');muro(xFundo,xFundo+.15,zDiv2+.15,zDiv-.15,'+x');
 for(const z of[zDiv2,zDiv])caixa(mk(xm,xRua+.002,0,1.2,z-.004,z+.004),mu,5);caixa(mk(xFundo-.004,xFundo+.002,0,1.2,zDiv2,zDiv),mu,5);
 caixa(mk(xm-.034,xRua+.034,0,1.45,zDiv2-.008,zDiv2+.02),mu,5);caixa(mk(xRua+.028,xRua+.034,0,1.45,zDiv2-.008,cz0),mu,5);
+// parede da casa no lado do muro: toda na cor do muro, do chao ate a faixa preta
+caixa(mk(L-T,Rt+T,-.05,TOP+.05,F+T,F+T+.006),mu,5);caixa(mk(Rt+T,XF+T,-.05,FS+.02,F+T,F+T+.006),mu,5);
+for(const x of[L-T,XF+T])caixa(mk(x-.03,x+.03,-.05,1.2,F+T-.01,F+T+.008),mu,5); // emendas com o muro
 // calçada, rua, caminho
 caixa(mk(xRua,xRua+1.6,-.05,.01,-60,60),ci,5);caixa(mk(xRua+1.6,xRua+1.75,-.1,.01,-60,60),'#d8d4ca',5);caixa(mk(xRua+1.75,xRua+8.5,-.12,-.09,-60,60),'#4a4a4c',5);caixa(mk(xRua+8.5,xRua+10.2,-.1,.01,-60,60),ci,5);
 const pe='#a89f91';for(let i=0;i<4;i++){const x=xm-.2-(i+1)*.62;caixa(mk(x,x+.5,-.05,.004,gz0+.02,gz1-.02),pe,5)}caixa(mk(EX[0],EX[1]+.1,-.05,.006,ZE-1.25,ZE-T),pe,5);
