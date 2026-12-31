@@ -15,7 +15,7 @@ h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.03em}h2{margin:0;fo
 .pri{background:var(--ac);color:#2b1405}
 #inicio{min-height:100%;display:grid;align-content:center;justify-items:center;padding:24px}#inicio>div{width:min(100%,420px);display:grid;gap:14px}
 #inicio hr{width:100%;border:0;border-top:1px solid var(--p2);margin:8px 0}
-#codigo{text-transform:uppercase;text-align:center;letter-spacing:.12em;font-size:20px}
+#comeca,#fjunta{display:grid;gap:10px}
 #casa{height:100%;display:grid;grid-template-columns:340px 1fr}
 #lado{background:var(--p1);padding:20px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 #lado header{display:flex;justify-content:space-between;align-items:center}#lado h1{font-size:30px}
@@ -23,7 +23,8 @@ h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.03em}h2{margin:0;fo
 #lista{display:grid;gap:8px}#lista button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;background:none;font-weight:500}#lista button[aria-pressed=true]{background:var(--p2)}
 #lista b{display:block}#lista small{color:var(--tx2);font-size:14px}#lista .on small{color:var(--vd)}#lista em{margin-left:auto;background:var(--ac);color:#2b1405;border-radius:12px;font:700 14px/24px inherit;min-width:24px;text-align:center;padding:0 7px}
 .cara{flex:none;width:46px;height:46px;border-radius:50%;background:#54433a;display:grid;place-content:center}
-#par{margin-top:auto;background:var(--bg);border-radius:18px;padding:16px;display:grid;gap:10px;font-size:15px}#cod{font:600 24px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ac);user-select:all;-webkit-user-select:all}
+#par{margin-top:auto;background:var(--bg);border-radius:18px;padding:16px;display:grid;gap:10px;font-size:15px}#num{font-size:46px;font-weight:700;line-height:1.05;color:var(--ac);font-variant-numeric:tabular-nums;letter-spacing:.02em}#digita{font-size:28px;font-weight:600;height:58px;text-align:center;font-variant-numeric:tabular-nums}#jst:empty{display:none}#jst{color:var(--tx)}summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--tx2)}details button{width:100%;margin-bottom:8px}.so #par{order:-1;margin-top:0}.so header{order:-2}.so #som{order:-1}button:disabled{opacity:.55}
+#pedido{position:fixed;inset:0;z-index:7;background:#120d0be6;display:grid;place-content:center;padding:24px}#pedido div{background:var(--p1);border-radius:22px;padding:24px;display:grid;gap:14px;width:min(100%,380px)}#pedido button{min-height:56px}
 #conversa{display:grid;grid-template-rows:auto 1fr auto;min-height:0}#conversa>header{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--p2)}#conversa header div{margin-right:auto}
 .ico{width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-content:center}.vd{background:var(--vd);color:#06281a}.vm{background:var(--vm);color:#fff}
 #msgs{overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px}#msgs div{max-width:78%;align-self:flex-start;background:var(--p1);padding:9px 14px;border-radius:16px 16px 16px 5px;overflow-wrap:anywhere;white-space:pre-wrap}#msgs .eu{align-self:flex-end;background:#6b3a1f;border-radius:16px 16px 5px 16px}#msgs .av{align-self:center;background:none;color:var(--tx2);font-size:15px}#msgs small{display:block;font-size:13px;color:#ffffff99;text-align:right}
@@ -39,15 +40,15 @@ h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.03em}h2{margin:0;fo
 @media(max-width:720px){#casa{display:block}#lado{height:100%}#conversa{height:100%}#casa:not(.aberta) #conversa,#casa.aberta #lado{display:none}#volta{display:grid;background:none;width:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<main id="inicio"><div><h1>Ramal</h1><p>Ligue de um aparelho seu para o outro pela internet. Todos que usam o mesmo código tocam entre si.</p>
-<label for="nome">Nome deste aparelho</label><input id="nome" maxlength="24" autocomplete="off">
-<button class="pri" id="novo">Criar meu código</button><hr>
-<label for="codigo">Já tem um código? Digite aqui</label><input id="codigo" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN"><button id="usar">Entrar com o código</button><p id="erro" role="alert"></p></div></main>
+<main id="inicio"><div><h1>Ramal</h1><p>Ligue de um aparelho seu para o outro pela internet, com voz, vídeo e mensagem.</p><form id="comeca"><label for="nome">Nome deste aparelho</label><input id="nome" maxlength="24" autocomplete="off"><button class="pri">Começar</button></form></div></main>
 <main id="casa" hidden><section id="lado"><header><h1>Ramal</h1><span id="rede" role="status">Conectando</span></header>
 <button id="som" class="pri" hidden>Ativar o toque neste aparelho</button><div id="lista"></div>
-<div id="par"><h2>Colocar outro aparelho</h2><p>Abra o Ramal nele e digite este código. Só passe para quem pode ligar para você.</p><span id="cod"></span><button id="copia">Copiar link com o código</button><button id="sair">Sair deste código</button></div></section>
+<div id="par"><h2>Juntar outro aparelho</h2><p>Número deste aparelho, <b id="meunome"></b>:</p><output id="num">...</output>
+<form id="fjunta"><label for="digita">Ou digite aqui o número que aparece no outro:</label><input id="digita" inputmode="numeric" autocomplete="off" placeholder="000 000"><button id="juntar" class="pri">Juntar</button></form><p id="jst" role="status"></p>
+<details><summary>Outras opções</summary><button id="copia">Copiar link para o outro aparelho</button><button id="sair">Separar este aparelho</button></details></div></section>
 <section id="conversa"><header hidden><button id="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="cn"></h2><p id="cs"></p></div><button class="ico vd" id="lvoz" aria-label="Ligar com voz"></button><button class="ico" id="lvid" aria-label="Ligar com vídeo"></button></header>
 <div id="msgs" hidden></div><form id="envia" hidden><input id="txt" maxlength="2000" autocomplete="off" placeholder="Mensagem" aria-label="Mensagem"><button class="pri">Enviar</button></form><div id="vazio"><h2>Escolha um aparelho para ligar</h2><p>Ele aparece na lista quando o Ramal estiver aberto lá.</p></div></section></main>
 <div id="cham" hidden role="dialog" aria-label="Ligação"><audio id="voz" autoplay></audio><video id="deles" autoplay playsinline muted></video><video id="meu" autoplay playsinline muted hidden></video><div id="quem"><span class="cara"></span><b id="qn"></b><p id="qs" role="status"></p></div><div id="bots"></div></div>
+<div id="pedido" hidden role="alertdialog" aria-labelledby="pnome"><div><h2 id="pnome"></h2><p>Depois de juntos, um pode ligar para o outro.</p><button class="pri" id="sim">Deixar</button><button id="nao">Não deixar</button></div></div>
 <div id="aviso" role="status" hidden></div>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=2"></script></body></html>
