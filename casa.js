@@ -57,12 +57,15 @@ const FS=H+.04,BK=M-T-.4,LT=Z0-T-.5; // miolo ate a altura do forro; a platiband
 est(XF+T,FX,FB,FS,ZE-T,F+T);est(XD+T,FX,FB,FS,Z0-T,ZE-T);est(M-T,FX,FB,FS,LT,Z0-T);est(BK,M-T,FB,FS,LT,B-T);
 est(FX-.1,FX,FS,FT,LT,F+T);est(BK,FX-.1,FS,FT,LT,LT+.1);est(BK,BK+.1,FS,FT,LT+.1,B-T);est(Rt+T,FX-.1,FS,FT,F+T-.1,F+T);
 
+// descida da fachada no lado do muro: mesma largura do muro, sai os mesmos 50 cm e vai do topo do muro ate topar na faixa preta
+const DM=F+T-.15;est(XF+T,FX,1.25,FB,DM,F+T);
+
 // faixa do andar de cima: 30 cm para fora em tres lados; no lado do muro fica rente, para nao passar da divisa
 const F2=JT,FT2=JT+.9,MQ2=.3;
 est(L-T-MQ2,L-T,F2,FT2,B-T-MQ2,F+T);est(Rt+T,Rt+T+MQ2,F2,FT2,B-T-MQ2,F+T);est(L-T,Rt+T,F2,FT2,B-T-MQ2,B-T);est(L-T,Rt+T,TOP+.05,FT2,F+T-.1,F+T);
 // fita de LED por baixo da fachada, encostada na parede: [x1,z1,x2,z2, lado de fora]
 // depois do lado: altura da fita e ate onde a luz desce
-const LEDS=[[XF+T,F+T,XF+T,ZE-T,1,0,FB,-1],[XF+T,ZE-T,XD+T,ZE-T,0,-1,FB,-1],[XD+T,ZE-T,XD+T,Z0-T,1,0,FB,-1],[XD+T,Z0-T,M-T,Z0-T,0,-1,FB,-1],[M-T,Z0-T,M-T,B-T,-1,0,FB,-1],
+const LEDS=[[XF+T,DM,XF+T,ZE-T,1,0,FB,-1],[XF+T,ZE-T,XD+T,ZE-T,0,-1,FB,-1],[XD+T,ZE-T,XD+T,Z0-T,1,0,FB,-1],[XD+T,Z0-T,M-T,Z0-T,0,-1,FB,-1],[M-T,Z0-T,M-T,B-T,-1,0,FB,-1],
 [L-T,B-T,L-T,F+T,-1,0,F2,-1],[L-T,B-T,M-T-.4,B-T,0,-1,F2,-1],[M-T-.4,B-T,Rt+T,B-T,0,-1,F2,H],[Rt+T,B-T,Rt+T,F+T,1,0,F2,H]];
 
 // ---------- escada: 1 m de largura, 14 espelhos, dois patamares de 1 x 1 m: 3 degraus, patamar, 4 degraus, patamar, 4 degraus ----------
@@ -341,6 +344,7 @@ float D=distance(uEye,vP),det=1.-smoothstep(5.,16.,D);vec3 A=lin(vC),q=vP+vN*.2;
 if(vT==0){float u=abs(vN.x)>.5?vP.z:vP.x,y=vP.y;vec2 w=vec2(u,y);
 if(!(${DEN})){
 if(vP.y>${f(FT2-.02)}||(vN.y<.5&&vP.y>${f(F2-.002)}))A=chapa(w);
+else if(vP.x>${f(XF+T+.001)}&&vP.z>${f(DM-.05)}&&vP.y>1.2&&vP.y<2.96)A=chapa(w);
 else if((vN.y<.5||vP.y>${f(FT-.01)})&&vP.y>2.945&&vP.y<${f(FT+.005)}&&((vP.y>${f(H+.045)}&&(vP.x>${f(FX-.101)}||vP.z<${f(LT+.101)}||(vP.x<${f(BK+.101)}&&vP.x>${f(BK-.01)}&&vP.z<${f(B-.085)})||(vP.z>${f(F-.03)}&&vP.x>${f(Rt+.085)})))||vP.x>${f(XF+.085)}||vP.z<${f(Z0-.085)}||(vP.x<${f(M-.085)}&&vP.z<${f(B-.085)})||(vP.x>${f(XD+.085)}&&vP.z<${f(ZE-.085)})))A=chapa(w);
 else if(abs(vN.y)>.5)A=vec3(.27,.26,.24)*(.8+.3*fb(vP.xz*2.));
 else if(uOut==0){float r=floor(y/.3),uu=u/.6+mod(r,2.)*.5,k=h(vec2(floor(uu),r)),k2=h(vec2(floor(uu),r)+17.);vec2 e=vec2(fract(uu)*.6,fract(y/.3)*.3);float d=min(min(e.x,.6-e.x),min(e.y,.3-e.y));
