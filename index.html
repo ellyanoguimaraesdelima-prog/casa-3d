@@ -64,11 +64,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 @media(max-width:639px){.menu #acao,.pn #acao{display:none}#acao>*{padding:0 15px}}#rotulos span{padding:3px 7px}
 @media(max-height:520px){:root{--j:120px}#mapa{width:96px;height:82px;top:64px}#olho,#cheia{top:66px}.jo #acao{margin:0 140px;transform:translateY(52px)}#folha{max-height:56vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#projetos{display:none;border-radius:16px;padding:4px;background:var(--vd);box-shadow:inset 0 0 0 1px var(--fio),0 6px 22px rgba(0,0,0,.22)}#topo:has(#m-fora[aria-pressed=true]) #projetos{display:flex}#projetos a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;color:var(--tx2);text-decoration:none}#projetos a[aria-current]{background:var(--at);color:#fff}
 </style></head><body>
 <canvas id="tela" aria-label="Casa em 3D"></canvas>
 <div id="rotulos" aria-hidden="true"></div>
 <div id="carga"><img src="casinha-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Eliano House</h1><span id="cmsg">Montando a casa e calculando a luz</span><div><i id="cbar"></i></div></div>
-<div id="topo"><div id="modos"><button id="m-fora">Por fora</button><button id="m-andar">Andar</button><button id="m-planta">Planta</button><button id="m-entrar">Entrar na casa</button></div><div id="onde" role="status" hidden></div></div>
+<div id="topo"><div id="modos"><button id="m-fora">Por fora</button><button id="m-andar">Andar</button><button id="m-planta">Planta</button><button id="m-entrar">Entrar na casa</button></div><nav id="projetos" aria-label="Projetos"><a href="./" aria-current="page">Minha casa</a><a href="quarto/">Quarto novo</a></nav><div id="onde" role="status" hidden></div></div>
 <canvas id="mapa" width="372" height="318" hidden role="button" aria-label="Planta pequena. Toque para ir até o lugar"></canvas>
 <button id="olho" aria-label="Esconder os botões" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20L20 4"/></svg></button>
 <button id="cheia" hidden aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
